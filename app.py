@@ -37,16 +37,50 @@ BANDERA_CAT = svg_a_data_uri("""
 
 # Configuració visual de colors, banderes i icones per assignatura
 ESTIL_ASSIGNATURES = {
-    "Anglès":       {"bandera": BANDERA_UK,  "color": "#0284c7", "classe": "tag-angles"},
-    "Castellà":     {"bandera": BANDERA_ES,  "color": "#d97706", "classe": "tag-castella"},
-    "Català":       {"bandera": BANDERA_CAT, "color": "#e11d48", "classe": "tag-catala"},
-    "Filosofia":    {"icona": "🧠",          "color": "#7c3aed", "classe": "tag-filosofia"},
-    "Física":       {"icona": "⚛️",          "color": "#4f46e5", "classe": "tag-fisica"},
-    "Matemàtiques": {"icona": "📐",          "color": "#059669", "classe": "tag-mates"},
-    "Química":      {"icona": "🧪",          "color": "#db2777", "classe": "tag-quimica"},
+    "Anglès":       {"bandera": BANDERA_UK,  "color": "#0284c7", "classe": "tag-angles",    "icona_tema": "💬"},
+    "Castellà":     {"bandera": BANDERA_ES,  "color": "#d97706", "classe": "tag-castella",  "icona_tema": "✒️"},
+    "Català":       {"bandera": BANDERA_CAT, "color": "#e11d48", "classe": "tag-catala",    "icona_tema": "📖"},
+    "Filosofia":    {"icona": "🧠",          "color": "#7c3aed", "classe": "tag-filosofia", "icona_tema": "🏛️"},
+    "Física":       {"icona": "⚡",          "color": "#4f46e5", "classe": "tag-fisica",    "icona_tema": "🚀"},
+    "Matemàtiques": {"icona": "📐",          "color": "#059669", "classe": "tag-mates",     "icona_tema": "📊"},
+    "Química":      {"icona": "🧪",          "color": "#db2777", "classe": "tag-quimica",   "icona_tema": "⚗️"},
 }
 
 ASSIGNATURES_BASE = list(ESTIL_ASSIGNATURES.keys())
+
+def icona_del_tema(tema: str, assignatura: str) -> str:
+    t = tema.lower()
+    regles = [
+        (["socioling", "llengua", "biling", "diglòs", "diglos", "parlant", "ús social"], "🗣️"),
+        (["dialect", "geograf", "parlar", "varietat", "bloc"], "🗺️"),
+        (["substantiu", "nom", "adjectiu", "verb", "adverbi", "pronom", "morfolog", "sintax", "gramàt", "gramat", "oració", "oracio", "tense", "grammar"], "🔤"),
+        (["ortograf", "accent", "fonèt", "fonet", "vocal", "consonant"], "🔠"),
+        (["literat", "poes", "novel", "teatre", "narrat", "autor", "obra", "gènere", "genere"], "🎭"),
+        (["redac", "escri", "writing", "text", "comentari", "assaig"], "✍️"),
+        (["vocabul", "lèxic", "lexic", "semànt", "semant", "sinònim", "sinonim"], "💬"),
+        (["cinemàt", "cinemat", "moviment", "mru", "mrua", "velocitat", "acceler", "tir"], "🚀"),
+        (["dinàm", "dinam", "força", "forces", "newton", "llei", "equilibri"], "⚖️"),
+        (["energia", "treball", "potència", "potencia", "calor", "termodin"], "🔋"),
+        (["gravit", "òrbit", "orbit", "planeta", "univers", "kepler", "astron"], "🪐"),
+        (["ona", "ones", "òptic", "optic", "llum", "so", "freqüèn", "frequen"], "🌊"),
+        (["elèctr", "electr", "magnèt", "magnet", "circuit", "camp", "corrent"], "🧲"),
+        (["funció", "funcio", "funcions", "límit", "limit", "derivad", "gràfic", "grafic", "continu"], "📈"),
+        (["trigonom", "angle", "triangle", "sinus", "cosinus", "vector", "geometr"], "📐"),
+        (["àlgebra", "algebra", "equaci", "polinomi", "matriu", "sistema", "nombre", "complex"], "🔢"),
+        (["estadíst", "estadist", "probabil", "atzar", "mostra"], "🎲"),
+        (["àtom", "atom", "periòd", "period", "enllaç", "estructur", "configur"], "🔬"),
+        (["reacció", "reaccio", "estequiom", "mol", "dissolu", "àcid", "acid", "base", "redox"], "⚗️"),
+        (["orgànic", "organic", "carboni", "hidrocarbur"], "🧬"),
+        (["ètic", "etic", "moral", "polític", "politic", "justícia", "justicia", "societat"], "⚖️"),
+        (["coneixement", "epistemol", "ciència", "ciencia", "veritat", "raó", "rao", "ment"], "💡"),
+        (["metafís", "metafis", "realitat", "ésser", "esser", "déu", "deu", "existèn", "existen"], "🌌"),
+        (["lògic", "logic", "argument", "fal·làc", "fallac", "raonament"], "🧩"),
+        (["antropol", "humà", "huma", "cultura", "origen"], "🏛️"),
+    ]
+    for paraules_clau, emoji in regles:
+        if any(p in t for p in paraules_clau):
+            return emoji
+    return ESTIL_ASSIGNATURES.get(assignatura, {}).get("icona_tema", "🔖")
 
 # CSS personalitzat per donar color, relleu, banderes, tipografia i alineació a l'esquerra
 st.markdown(
@@ -115,7 +149,9 @@ st.markdown(
 
     /* Amagar contenidors d'etiquetes de color */
     [data-testid="stElementContainer"]:has(.tag-color-assig),
-    .element-container:has(.tag-color-assig) {{
+    .element-container:has(.tag-color-assig),
+    [data-testid="stElementContainer"]:has(.tag-sub-assig),
+    .element-container:has(.tag-sub-assig) {{
         display: none !important;
     }}
 
@@ -221,18 +257,84 @@ st.markdown(
         border-left-color: #db2777 !important;
     }}
 
-    /* Desplegables d'apartats (Expanders) més elegants */
+    /* Desplegables d'apartats (Expanders) amb més color, contrast i vida */
     [data-testid="stExpander"] {{
-        border-radius: 13px !important;
-        border: 1px solid rgba(148, 163, 184, 0.28) !important;
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03) !important;
-        margin-bottom: 0.65rem !important;
+        border-radius: 14px !important;
+        border: 1px solid rgba(99, 102, 241, 0.25) !important;
+        border-left: 5px solid #6366f1 !important;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05) !important;
+        margin-bottom: 0.75rem !important;
         overflow: hidden;
+        transition: all 0.18s ease-in-out !important;
+    }}
+    [data-testid="stExpander"]:hover {{
+        transform: translateX(3px);
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.09) !important;
     }}
     [data-testid="stExpander"] summary {{
-        font-weight: 600 !important;
-        font-size: 0.98rem !important;
-        padding: 0.75rem 1rem !important;
+        background: linear-gradient(90deg, rgba(99, 102, 241, 0.09) 0%, rgba(99, 102, 241, 0.02) 100%) !important;
+        font-weight: 700 !important;
+        font-size: 1.02rem !important;
+        padding: 0.85rem 1.15rem !important;
+        transition: background 0.18s ease !important;
+    }}
+    [data-testid="stExpander"] summary:hover {{
+        background: linear-gradient(90deg, rgba(99, 102, 241, 0.16) 0%, rgba(99, 102, 241, 0.05) 100%) !important;
+    }}
+    [data-testid="stExpander"] summary p {{
+        font-weight: 700 !important;
+        font-size: 1.01rem !important;
+    }}
+
+    /* Colors dels subapartats segons cada assignatura */
+    [data-testid="stElementContainer"]:has(.tag-angles) + [data-testid="stElementContainer"] [data-testid="stExpander"] {{
+        border-left-color: #0284c7 !important;
+        border-color: rgba(2, 132, 199, 0.28) !important;
+    }}
+    [data-testid="stElementContainer"]:has(.tag-angles) + [data-testid="stElementContainer"] [data-testid="stExpander"] summary {{
+        background: linear-gradient(90deg, rgba(2, 132, 199, 0.11) 0%, rgba(2, 132, 199, 0.02) 100%) !important;
+    }}
+    [data-testid="stElementContainer"]:has(.tag-castella) + [data-testid="stElementContainer"] [data-testid="stExpander"] {{
+        border-left-color: #d97706 !important;
+        border-color: rgba(217, 119, 6, 0.28) !important;
+    }}
+    [data-testid="stElementContainer"]:has(.tag-castella) + [data-testid="stElementContainer"] [data-testid="stExpander"] summary {{
+        background: linear-gradient(90deg, rgba(217, 119, 6, 0.11) 0%, rgba(217, 119, 6, 0.02) 100%) !important;
+    }}
+    [data-testid="stElementContainer"]:has(.tag-catala) + [data-testid="stElementContainer"] [data-testid="stExpander"] {{
+        border-left-color: #e11d48 !important;
+        border-color: rgba(225, 29, 72, 0.28) !important;
+    }}
+    [data-testid="stElementContainer"]:has(.tag-catala) + [data-testid="stElementContainer"] [data-testid="stExpander"] summary {{
+        background: linear-gradient(90deg, rgba(225, 29, 72, 0.11) 0%, rgba(225, 29, 72, 0.02) 100%) !important;
+    }}
+    [data-testid="stElementContainer"]:has(.tag-filosofia) + [data-testid="stElementContainer"] [data-testid="stExpander"] {{
+        border-left-color: #7c3aed !important;
+        border-color: rgba(124, 58, 237, 0.28) !important;
+    }}
+    [data-testid="stElementContainer"]:has(.tag-filosofia) + [data-testid="stElementContainer"] [data-testid="stExpander"] summary {{
+        background: linear-gradient(90deg, rgba(124, 58, 237, 0.11) 0%, rgba(124, 58, 237, 0.02) 100%) !important;
+    }}
+    [data-testid="stElementContainer"]:has(.tag-fisica) + [data-testid="stElementContainer"] [data-testid="stExpander"] {{
+        border-left-color: #4f46e5 !important;
+        border-color: rgba(79, 70, 229, 0.28) !important;
+    }}
+    [data-testid="stElementContainer"]:has(.tag-fisica) + [data-testid="stElementContainer"] [data-testid="stExpander"] summary {{
+        background: linear-gradient(90deg, rgba(79, 70, 229, 0.11) 0%, rgba(79, 70, 229, 0.02) 100%) !important;
+    }}
+    [data-testid="stElementContainer"]:has(.tag-mates) + [data-testid="stElementContainer"] [data-testid="stExpander"] {{
+        border-left-color: #059669 !important;
+        border-color: rgba(5, 150, 105, 0.28) !important;
+    }}
+    [data-testid="stElementContainer"]:has(.tag-mates) + [data-testid="stElementContainer"] [data-testid="stExpander"] summary {{
+        background: linear-gradient(90deg, rgba(5, 150, 105, 0.11) 0%, rgba(5, 150, 105, 0.02) 100%) !important;
+    }}
+    [data-testid="stElementContainer"]:has(.tag-quimica) + [data-testid="stElementContainer"] [data-testid="stExpander"] {{
+        border-left-color: #db2777 !important;
+        border-color: rgba(219, 39, 119, 0.28) !important;
+    }}
+    [data-testid="stElementContainer"]:has(.tag-quimica) + [data-testid="stElementContainer"] [data-testid="stExpander"] summary {{
+        background: linear-gradient(90deg, rgba(219, 39, 119, 0.11) 0%, rgba(219, 39, 119, 0.02) 100%) !important;
     }}
 
     /* Píndoles d'autor i data dins dels apunts */
@@ -438,12 +540,17 @@ if assignatura_elegida == "Menú principal":
                     temes_assig = sorted(list({a.get("Tema", "Sense tema") for a in apunts_assig}))
                     for tema in temes_assig:
                         apunts_tema = [a for a in apunts_assig if a.get("Tema", "Sense tema") == tema]
-                        with st.expander(f"📄  {tema}", expanded=bool(cerca)):
+                        simbol_tema = icona_del_tema(tema, assig)
+                        st.markdown(
+                            f'<div class="tag-sub-assig {info_estil["classe"]}"></div>',
+                            unsafe_allow_html=True,
+                        )
+                        with st.expander(f"{simbol_tema}  {tema}", expanded=bool(cerca)):
                             mostrar_blocs_apunts(apunts_tema)
 
 # VISTA 2: Assignatura concreta al menú lateral
 else:
-    info_estil = ESTIL_ASSIGNATURES.get(assignatura_elegida, {"icona": "📘", "color": "#6366f1"})
+    info_estil = ESTIL_ASSIGNATURES.get(assignatura_elegida, {"icona": "📘", "color": "#6366f1", "classe": "tag-default"})
     sufix_tema = f" — {tema_elegit}" if tema_elegit != "Tots" else ""
 
     if "bandera" in info_estil:
@@ -467,5 +574,10 @@ else:
 
         for tema in temes_visibles:
             apunts_del_tema = [a for a in filtrats if a.get("Tema", "Sense tema") == tema]
-            with st.expander(f"📄  {tema}", expanded=(tema_elegit != "Tots" or bool(cerca))):
+            simbol_tema = icona_del_tema(tema, assignatura_elegida)
+            st.markdown(
+                f'<div class="tag-sub-assig {info_estil["classe"]}"></div>',
+                unsafe_allow_html=True,
+            )
+            with st.expander(f"{simbol_tema}  {tema}", expanded=(tema_elegit != "Tots" or bool(cerca))):
                 mostrar_blocs_apunts(apunts_del_tema)
