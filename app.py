@@ -45,31 +45,42 @@ else:
             if c in a.get("Tema", "").lower() or c in a.get("Contingut", "").lower()
         ]
 
-    # VISTA 1: "Totes" -> Només surten les assignatures i, en desplegar-les, els seus subapartats
+    # VISTA 1: "Totes" -> Clica una assignatura i s'obren els desplegables dels seus apartats
     if assignatura_elegida == "Totes":
         st.header("Totes les assignatures")
-        st.caption(f"Mostrant {len(filtrats)} bloc(s) d'apunts")
+        st.caption("Clica una assignatura per desplegar-ne els apartats")
 
         assignatures_visibles = sorted(list({item.get("Assignatura", "Sense assignatura") for item in filtrats}))
 
         for assig in assignatures_visibles:
-            apunts_assig = [a for a in filtrats if a.get("Assignatura", "Sense assignatura") == assig]
-            
-            with st.expander(assig, expanded=bool(cerca)):
+            estat_clau = f"oberta_{assig}"
+            if estat_clau not in st.session_state:
+                st.session_state[estat_clau] = False
+
+            esta_oberta = st.session_state[estat_clau] or bool(cerca)
+            simbol = "▾" if esta_oberta else "▸"
+
+            if st.button(f"{simbol}  {assig}", key=f"btn_{assig}", use_container_width=True):
+                st.session_state[estat_clau] = not st.session_state[estat_clau]
+                st.rerun()
+
+            if esta_oberta:
+                apunts_assig = [a for a in filtrats if a.get("Assignatura", "Sense assignatura") == assig]
                 temes_assig = sorted(list({a.get("Tema", "Sense tema") for a in apunts_assig}))
-                pestanyes = st.tabs(temes_assig)
 
-                for pestanya, tema in zip(pestanyes, temes_assig):
-                    with pestanya:
+                _, col_apartats = st.columns([0.03, 0.97])
+                with col_apartats:
+                    for tema in temes_assig:
                         apunts_tema = [a for a in apunts_assig if a.get("Tema", "Sense tema") == tema]
-                        for i, apunt in enumerate(apunts_tema):
-                            data = apunt.get("created_at", "")[:10]
-                            st.caption(f"Autor: {apunt.get('Autor', 'Anònim')} | Data: {data}")
-                            st.markdown(apunt["Contingut"], unsafe_allow_html=True)
-                            if i < len(apunts_tema) - 1:
-                                st.divider()
+                        with st.expander(tema, expanded=bool(cerca)):
+                            for i, apunt in enumerate(apunts_tema):
+                                data = apunt.get("created_at", "")[:10]
+                                st.caption(f"Autor: {apunt.get('Autor', 'Anònim')} | Data: {data}")
+                                st.markdown(apunt["Contingut"], unsafe_allow_html=True)
+                                if i < len(apunts_tema) - 1:
+                                    st.divider()
 
-    # VISTA 2: Assignatura concreta -> Surten directament els seus subapartats
+    # VISTA 2: Assignatura concreta al menú lateral -> Surten directament els desplegables dels apartats
     else:
         titol_seccio = assignatura_elegida
         if tema_elegit != "Tots":
