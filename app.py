@@ -61,7 +61,7 @@ else:
         with st.expander(etiqueta_carpeta, expanded=(tema_elegit != "Tots" or bool(cerca))):
             for i, apunt in enumerate(apunts_del_tema):
                 data = apunt.get("created_at", "")[:10]
-                st.caption(f" Autor: {apunt.get('Autor', 'Anònim')} | 📅 {data}")
+                st.caption(f" Autor: {apunt.get('Autor', 'Anònim')} |  {data}")
                 st.markdown(apunt["Contingut"], unsafe_allow_html=True)
                 if i < len(apunts_del_tema) - 1:
                     st.divider()
