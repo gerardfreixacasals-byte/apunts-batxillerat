@@ -12,7 +12,7 @@ supabase = iniciar_supabase()
 st.title("📚 Apunts 1r Batxillerat")
 
 # Leer apuntes desde Supabase
-respuesta = supabase.table("Apunts 1r Batxillerat").select("*").order("created_at", desc=True).execute()
+respuesta = supabase.table("Apunts 1r batxillerat").select("*").order("created_at", desc=True).execute()
 datos = respuesta.data
 
 if not datos:
