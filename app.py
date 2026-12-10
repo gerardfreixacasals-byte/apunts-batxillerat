@@ -13,7 +13,7 @@ st.title("📚 Apunts 1r Batxillerat")
 
 # Llegir apunts ordenats cronològicament
 resposta = supabase.table("Apunts 1r batxillerat").select("*").order("created_at", desc=False).execute()
-dades = respuesta.data
+dades = resposta.data
 
 if not dades:
     st.info("Encara no hi ha apunts pujats. Executa el teu script de Python per publicar el primer.")
