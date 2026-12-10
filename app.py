@@ -288,3 +288,86 @@ st.sidebar.info("💡 **Consell:** Clica qualsevol assignatura per desplegar-ne 
 
 def mostrar_blocs_apunts(llista_apunts):
     for i, apunt in enumerate(llista_apunts):
+        data = apunt.get("created_at", "")[:10]
+        autor = apunt.get("Autor", "Anònim")
+        st.markdown(
+            f"""
+            <div class="meta-apunt">
+                <span class="meta-pill">✍️ {autor}</span>
+                <span class="meta-pill">📅 {data}</span>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        st.markdown(apunt["Contingut"], unsafe_allow_html=True)
+        if i < len(llista_apunts) - 1:
+            st.divider()
+
+# VISTA 1: "Totes" -> Surten totes les assignatures amb color i alineades a l'esquerra
+if assignatura_elegida == "Totes":
+    st.subheader("📖 Totes les assignatures")
+    st.caption("Selecciona una assignatura per desplegar-ne els apartats:")
+
+    if cerca:
+        assignatures_visibles = sorted(list({item.get("Assignatura", "Sense assignatura") for item in filtrats}))
+    else:
+        assignatures_visibles = assignatures
+
+    if not assignatures_visibles:
+        st.warning("No s'ha trobat cap apunt que coincideixi amb aquesta cerca.")
+
+    for assig in assignatures_visibles:
+        estat_clau = f"oberta_{assig}"
+        if estat_clau not in st.session_state:
+            st.session_state[estat_clau] = False
+
+        esta_oberta = st.session_state[estat_clau] or bool(cerca)
+        simbol = "▾" if esta_oberta else "▸"
+
+        info_estil = ESTIL_ASSIGNATURES.get(assig, {"icona": "📘", "color": "#6366f1", "classe": "tag-default"})
+        apunts_assig = [a for a in filtrats if a.get("Assignatura") == assig]
+        num_apartats = len({a.get("Tema") for a in apunts_assig if a.get("Tema")})
+
+        etiqueta_comptador = f"{num_apartats} apartat{'s' if num_apartats != 1 else ''}" if num_apartats > 0 else "Buit"
+
+        # Etiqueta invisible per aplicar el color de vora propi de cada assignatura
+        st.markdown(f'<div class="tag-color-assig {info_estil["classe"]}"></div>', unsafe_allow_html=True)
+
+        if st.button(
+            f"{simbol}   {info_estil['icona']}  {assig}   ·   {etiqueta_comptador}",
+            key=f"btn_{assig}",
+            use_container_width=True,
+        ):
+            st.session_state[estat_clau] = not st.session_state[estat_clau]
+            st.rerun()
+
+        if esta_oberta:
+            _, col_apartats = st.columns([0.03, 0.97])
+            with col_apartats:
+                if not apunts_assig:
+                    st.info("Encara no hi ha apartats pujats en aquesta assignatura.")
+                else:
+                    temes_assig = sorted(list({a.get("Tema", "Sense tema") for a in apunts_assig}))
+                    for tema in temes_assig:
+                        apunts_tema = [a for a in apunts_assig if a.get("Tema", "Sense tema") == tema]
+                        with st.expander(f"📄  {tema}", expanded=bool(cerca)):
+                            mostrar_blocs_apunts(apunts_tema)
+
+# VISTA 2: Assignatura concreta al menú lateral
+else:
+    info_estil = ESTIL_ASSIGNATURES.get(assignatura_elegida, {"icona": "📘", "color": "#6366f1"})
+    titol_seccio = f"{info_estil['icona']} {assignatura_elegida}"
+    if tema_elegit != "Tots":
+        titol_seccio += f" — {tema_elegit}"
+    st.subheader(titol_seccio)
+
+    if not filtrats:
+        st.info("Encara no hi ha apartats pujats en aquesta assignatura.")
+    else:
+        st.caption(f"Mostrant {len(filtrats)} bloc(s) d'apunts")
+        temes_visibles = sorted(list({item.get("Tema", "Sense tema") for item in filtrats}))
+
+        for tema in temes_visibles:
+            apunts_del_tema = [a for a in filtrats if a.get("Tema", "Sense tema") == tema]
+            with st.expander(f"📄  {tema}", expanded=(tema_elegit != "Tots" or bool(cerca))):
+                mostrar_blocs_apunts(apunts_del_tema)
