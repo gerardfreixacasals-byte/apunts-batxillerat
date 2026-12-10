@@ -1,5 +1,19 @@
+# ==============================================================================
+#  © 2026 Gerard Freixa Casals i Ricard Serradell Rosell.
+#  Tots els drets reservats.
+#
+#  Projecte: Apunts 1r Batxillerat
+#  Autors: Gerard Freixa Casals i Ricard Serradell Rosell
+#
+#  Aquest codi font i el seu disseny estan protegits per les lleis de propietat
+#  intel·lectual i drets d'autor. Queda prohibida la reproducció, còpia,
+#  distribució o modificació total o parcial sense l'autorització expressa
+#  dels seus autors.
+# ==============================================================================
+
 import urllib.parse
 import streamlit as st
+import streamlit.components.v1 as components
 from supabase import create_client
 
 st.set_page_config(page_title="Apunts 1r Batxillerat", page_icon="📚", layout="wide")
@@ -82,9 +96,41 @@ def icona_del_tema(tema: str, assignatura: str) -> str:
             return emoji
     return ESTIL_ASSIGNATURES.get(assignatura, {}).get("icona_tema", "🔖")
 
+# Estats inicials de navegació i desplaçament
+if "sel_assignatura" not in st.session_state:
+    st.session_state["sel_assignatura"] = "Menú principal"
+if "sel_tema" not in st.session_state:
+    st.session_state["sel_tema"] = "Tots"
+if "input_cerca" not in st.session_state:
+    st.session_state["input_cerca"] = ""
+if "scroll_counter" not in st.session_state:
+    st.session_state["scroll_counter"] = 0
+
+def anar_menu_principal():
+    st.session_state["sel_assignatura"] = "Menú principal"
+    st.session_state["sel_tema"] = "Tots"
+    st.session_state["input_cerca"] = ""
+    for clau in list(st.session_state.keys()):
+        if clau.startswith("oberta_"):
+            st.session_state[clau] = False
+    st.session_state["scroll_counter"] += 1
+
+def al_canviar_assignatura():
+    st.session_state["sel_tema"] = "Tots"
+    st.session_state["input_cerca"] = ""
+    if st.session_state.get("sel_assignatura") == "Menú principal":
+        for clau in list(st.session_state.keys()):
+            if clau.startswith("oberta_"):
+                st.session_state[clau] = False
+    st.session_state["scroll_counter"] += 1
+
+def al_canviar_tema():
+    st.session_state["scroll_counter"] += 1
+
 # CSS personalitzat per donar color, relleu, banderes, tipografia i alineació a l'esquerra
 st.markdown(
     f"""
+    <!-- © 2026 Gerard Freixa Casals i Ricard Serradell Rosell. Tots els drets reservats. -->
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
@@ -147,6 +193,26 @@ st.markdown(
         color: #ffffff;
     }}
 
+    /* Botó de Menú principal a la barra lateral */
+    [data-testid="stSidebar"] [data-testid="stButton"] button {{
+        background: linear-gradient(135deg, #3730a3 0%, #0284c7 100%) !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 11px !important;
+        font-weight: 700 !important;
+        padding: 0.55rem 1rem !important;
+        box-shadow: 0 4px 12px rgba(55, 48, 163, 0.22) !important;
+        transition: all 0.18s ease !important;
+    }}
+    [data-testid="stSidebar"] [data-testid="stButton"] button:hover {{
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(55, 48, 163, 0.32) !important;
+    }}
+    [data-testid="stSidebar"] [data-testid="stButton"] button p {{
+        color: #ffffff !important;
+        font-weight: 700 !important;
+    }}
+
     /* Amagar contenidors d'etiquetes de color */
     [data-testid="stElementContainer"]:has(.tag-color-assig),
     .element-container:has(.tag-color-assig),
@@ -155,9 +221,9 @@ st.markdown(
         display: none !important;
     }}
 
-    /* Botons d'assignatura estil targeta i alineats a l'esquerra */
-    [data-testid="stButton"] button,
-    [data-testid="stBaseButton-secondary"] {{
+    /* Botons d'assignatura estil targeta i alineats a l'esquerra a la zona principal */
+    [data-testid="stMain"] [data-testid="stButton"] button,
+    [data-testid="stMain"] [data-testid="stBaseButton-secondary"] {{
         justify-content: flex-start !important;
         text-align: left !important;
         padding: 0.95rem 1.25rem !important;
@@ -168,16 +234,16 @@ st.markdown(
         transition: all 0.18s ease-in-out !important;
         min-height: 3.3rem !important;
     }}
-    [data-testid="stButton"] button:hover,
-    [data-testid="stBaseButton-secondary"]:hover {{
+    [data-testid="stMain"] [data-testid="stButton"] button:hover,
+    [data-testid="stMain"] [data-testid="stBaseButton-secondary"]:hover {{
         transform: translateY(-2px);
         box-shadow: 0 8px 20px rgba(15, 23, 42, 0.09) !important;
         border-color: rgba(99, 102, 241, 0.45) !important;
     }}
-    [data-testid="stButton"] button div,
-    [data-testid="stBaseButton-secondary"] div,
-    [data-testid="stButton"] button p,
-    [data-testid="stBaseButton-secondary"] p {{
+    [data-testid="stMain"] [data-testid="stButton"] button div,
+    [data-testid="stMain"] [data-testid="stBaseButton-secondary"] div,
+    [data-testid="stMain"] [data-testid="stButton"] button p,
+    [data-testid="stMain"] [data-testid="stBaseButton-secondary"] p {{
         justify-content: flex-start !important;
         text-align: left !important;
         font-weight: 700 !important;
@@ -401,6 +467,16 @@ st.markdown(
         padding: 0.55rem 0.8rem;
         border: 1px solid rgba(148, 163, 184, 0.25);
     }}
+
+    /* Peu de pàgina de drets d'autor */
+    .copyright-footer {{
+        margin-top: 2.8rem;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(148, 163, 184, 0.22);
+        text-align: center;
+        font-size: 0.8rem;
+        color: #64748b;
+    }}
     </style>
     """,
     unsafe_allow_html=True,
@@ -445,8 +521,20 @@ st.markdown(
 st.sidebar.markdown("## 🧭 Navegació")
 st.sidebar.caption("Filtra per matèria, tema o paraula clau")
 
+# Botó directe de Menú principal (sempre redirigeix a dalt i neteja la cerca)
+st.sidebar.button("Menú principal", key="btn_menu_principal", on_click=anar_menu_principal, use_container_width=True)
+
 # NIVELL 1: Assignatura
-assignatura_elegida = st.sidebar.selectbox("1. Assignatura:", ["Menú principal"] + assignatures)
+opcions_assignatura = ["Menú principal"] + assignatures
+if st.session_state["sel_assignatura"] not in opcions_assignatura:
+    st.session_state["sel_assignatura"] = "Menú principal"
+
+assignatura_elegida = st.sidebar.selectbox(
+    "1. Assignatura:",
+    opcions_assignatura,
+    key="sel_assignatura",
+    on_change=al_canviar_assignatura,
+)
 
 filtrats = dades
 tema_elegit = "Tots"
@@ -456,12 +544,24 @@ if assignatura_elegida != "Menú principal":
     filtrats = [a for a in filtrats if a.get("Assignatura") == assignatura_elegida]
     temes = sorted(list({item["Tema"] for item in filtrats if item.get("Tema")}))
     if temes:
-        tema_elegit = st.sidebar.selectbox("2. Tema:", ["Tots"] + temes)
+        opcions_tema = ["Tots"] + temes
+        if st.session_state["sel_tema"] not in opcions_tema:
+            st.session_state["sel_tema"] = "Tots"
+        tema_elegit = st.sidebar.selectbox(
+            "2. Tema:",
+            opcions_tema,
+            key="sel_tema",
+            on_change=al_canviar_tema,
+        )
         if tema_elegit != "Tots":
             filtrats = [a for a in filtrats if a.get("Tema") == tema_elegit]
 
 # Cercador de paraules clau
-cerca = st.sidebar.text_input("🔍 Cercar dins dels apunts:", placeholder="Ex: sintaxi, derivades, Kant...")
+cerca = st.sidebar.text_input(
+    "🔍 Cercar dins dels apunts:",
+    placeholder="Ex: sintaxi, derivades, Kant...",
+    key="input_cerca",
+)
 if cerca:
     c = cerca.lower()
     filtrats = [
@@ -581,3 +681,26 @@ else:
             )
             with st.expander(f"{simbol_tema}  {tema}", expanded=(tema_elegit != "Tots" or bool(cerca))):
                 mostrar_blocs_apunts(apunts_del_tema)
+
+# Peu de pàgina de drets d'autor
+st.markdown(
+    '<div class="copyright-footer">© 2026 Gerard Freixa Casals i Ricard Serradell Rosell · Tots els drets reservats</div>',
+    unsafe_allow_html=True,
+)
+
+# Desplaçament suau cap al principi de la pàgina quan es prem Menú principal o es canvia d'assignatura
+if st.session_state["scroll_counter"] > 0:
+    components.html(
+        f"""
+        <!-- scroll-{st.session_state["scroll_counter"]} -->
+        <script>
+            const parentDoc = window.parent.document;
+            const mainEl = parentDoc.querySelector('[data-testid="stMain"]') || parentDoc.querySelector('section.main');
+            if (mainEl) {{
+                mainEl.scrollTo({{ top: 0, behavior: 'smooth' }});
+            }}
+            window.parent.scrollTo({{ top: 0, behavior: 'smooth' }});
+        </script>
+        """,
+        height=0,
+    )
