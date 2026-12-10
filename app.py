@@ -7,12 +7,15 @@ st.set_page_config(page_title="Apunts 1r Batxillerat", page_icon="📚", layout=
 st.markdown(
     """
     <style>
-    div.stButton > button {
+    [data-testid="stButton"] button,
+    [data-testid="stBaseButton-secondary"] {
         justify-content: flex-start !important;
         text-align: left !important;
-        padding-left: 1rem !important;
+        padding-left: 1.2rem !important;
     }
-    div.stButton > button p {
+    [data-testid="stButton"] button div,
+    [data-testid="stBaseButton-secondary"] div {
+        justify-content: flex-start !important;
         text-align: left !important;
     }
     </style>
