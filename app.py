@@ -9,7 +9,7 @@ from supabase import create_client
 # 1. CONFIGURACIÓ DE PÀGINA I CONNEXIÓ SUPABASE
 # ==============================================================================
 st.set_page_config(
-    page_title="Apunts 1r Batxillerat · GEFRCA",
+    page_title="Apunts 1r Batxillerat",
     page_icon="📘",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -41,7 +41,6 @@ ASSIGNATURES_BASE = [
 ESTILS_ASSIGNATURES = {
     "Català": {
         "color": "#D9381E",
-        "bg": "#FEF2F2",
         "svg": """<svg width="24" height="16" viewBox="0 0 24 16" style="border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.15);vertical-align:middle;">
             <rect width="24" height="16" fill="#FCDD09"/>
             <rect y="1.78" width="24" height="1.78" fill="#DA121A"/>
@@ -52,7 +51,6 @@ ESTILS_ASSIGNATURES = {
     },
     "Castellà": {
         "color": "#C60B1E",
-        "bg": "#FFF1F2",
         "svg": """<svg width="24" height="16" viewBox="0 0 24 16" style="border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.15);vertical-align:middle;">
             <rect width="24" height="16" fill="#AA151B"/>
             <rect y="4" width="24" height="8" fill="#F1BF00"/>
@@ -60,7 +58,6 @@ ESTILS_ASSIGNATURES = {
     },
     "Anglès": {
         "color": "#1D4ED8",
-        "bg": "#EFF6FF",
         "svg": """<svg width="24" height="16" viewBox="0 0 60 40" style="border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.15);vertical-align:middle;">
             <rect width="60" height="40" fill="#012169"/>
             <path d="M0,0 L60,40 M60,0 L0,40" stroke="#FFF" stroke-width="8"/>
@@ -71,7 +68,6 @@ ESTILS_ASSIGNATURES = {
     },
     "Física": {
         "color": "#0284C7",
-        "bg": "#F0F9FF",
         "svg": """<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0284C7" stroke-width="2" style="vertical-align:middle;">
             <circle cx="12" cy="12" r="2.2" fill="#0284C7"/>
             <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(30 12 12)"/>
@@ -81,14 +77,12 @@ ESTILS_ASSIGNATURES = {
     },
     "Matemàtiques": {
         "color": "#7C3AED",
-        "bg": "#F5F3FF",
         "svg": """<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2.2" stroke-linecap="round" style="vertical-align:middle;">
             <path d="M4 7h16M9 7v11c0 1-1 2-2 2M15 7v9c0 2 1 3 3 3"/>
         </svg>""",
     },
     "Química": {
         "color": "#059669",
-        "bg": "#ECFDF5",
         "svg": """<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;">
             <path d="M9 3h6M10 3v5l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/>
             <path d="M7.5 14h9"/>
@@ -96,7 +90,6 @@ ESTILS_ASSIGNATURES = {
     },
     "Filosofia": {
         "color": "#D97706",
-        "bg": "#FFFBEB",
         "svg": """<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;">
             <path d="M12 2a7 7 0 0 1 4 12.7V17H8v-2.3A7 7 0 0 1 12 2z"/>
             <path d="M9 21h6"/>
@@ -106,7 +99,6 @@ ESTILS_ASSIGNATURES = {
 
 DEFAULT_ESTIL = {
     "color": "#475569",
-    "bg": "#F8FAFC",
     "svg": """<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" style="vertical-align:middle;">
         <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
         <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
@@ -124,19 +116,18 @@ def get_estil(assignatura: str) -> dict:
 st.markdown(
     """
 <style>
-    /* Millora tipogràfica i espaiat */
     .block-container {
         padding-top: 1.6rem;
         padding-bottom: 3rem;
         max-width: 1120px;
     }
 
-    /* Targetes del Dashboard */
+    /* Targetes de la pantalla d'inici */
     .subject-card {
         border: 1px solid rgba(148, 163, 184, 0.28);
         border-radius: 12px;
-        padding: 1rem 1.15rem;
-        margin-bottom: 0.4rem;
+        padding: 1.1rem 1.2rem;
+        margin-bottom: 0.45rem;
         background: var(--secondary-background-color);
         transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
@@ -144,21 +135,8 @@ st.markdown(
         transform: translateY(-2px);
         box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
     }
-    .progress-track {
-        width: 100%;
-        height: 7px;
-        background: rgba(148, 163, 184, 0.25);
-        border-radius: 999px;
-        overflow: hidden;
-        margin: 0.55rem 0 0.35rem 0;
-    }
-    .progress-fill {
-        height: 100%;
-        border-radius: 999px;
-        transition: width 0.3s ease;
-    }
 
-    /* Capçalera de tema i índex intern */
+    /* Capçalera de tema i índex intern ressaltat */
     .topic-header-card {
         border-radius: 12px;
         padding: 1.1rem 1.35rem;
@@ -167,41 +145,38 @@ st.markdown(
         background: var(--secondary-background-color);
     }
     .toc-box {
-        border: 1px solid rgba(148, 163, 184, 0.28);
-        border-radius: 10px;
-        padding: 0.85rem 1.1rem;
-        margin-bottom: 1.25rem;
+        border-radius: 12px;
+        padding: 1rem 1.2rem;
+        margin-bottom: 1.35rem;
         background: var(--secondary-background-color);
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
     .toc-title {
         font-size: 0.85rem;
-        font-weight: 700;
+        font-weight: 800;
         text-transform: uppercase;
-        letter-spacing: 0.04em;
-        opacity: 0.75;
-        margin-bottom: 0.45rem;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.65rem;
     }
     .toc-links {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.45rem;
+        gap: 0.55rem;
     }
     .toc-pill {
-        display: inline-block;
-        padding: 0.25rem 0.65rem;
-        border-radius: 999px;
-        font-size: 0.84rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.42rem 0.85rem;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        font-weight: 600;
         text-decoration: none !important;
-        border: 1px solid rgba(148, 163, 184, 0.35);
-        color: inherit !important;
-        background: var(--background-color);
-    }
-    .toc-pill:hover {
-        border-color: #0284C7;
-        color: #0284C7 !important;
+        transition: all 0.16s ease;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
     }
 
-    /* Estil de taules i desplegables d'autoavaluació */
+    /* Taules i desplegables d'autoavaluació */
     table {
         width: 100%;
         border-collapse: collapse;
@@ -312,19 +287,7 @@ def ordenar_tema_clau(registre: dict):
 def carregar_apunts():
     res = supabase.table(TAULA).select("*").execute()
     dades = res.data or []
-    for d in dades:
-        if not d.get("Estat"):
-            d["Estat"] = "Pendent"
     return sorted(dades, key=ordenar_tema_clau)
-
-
-def actualitzar_estat_tema(tema_id: int, nou_estat: str):
-    st.session_state.setdefault("estats_locals", {})[tema_id] = nou_estat
-    try:
-        supabase.table(TAULA).update({"Estat": nou_estat}).eq("id", tema_id).execute()
-        carregar_apunts.clear()
-    except Exception:
-        st.session_state["avís_columna_estat"] = True
 
 
 def preparar_contingut_amb_index(contingut: str):
@@ -341,6 +304,19 @@ def preparar_contingut_amb_index(contingut: str):
             sortida.append(f'<div id="{ancora}" style="scroll-margin-top: 75px;"></div>\n')
         sortida.append(linia)
     return "\n".join(sortida), seccions
+
+
+def mostrar_visualitzador_en_tema(assignatura: str, tema: str, idx_actual: int) -> bool:
+    """Determina si el tema actual disposa de visualitzador interactiu."""
+    t_norm = normalitzar_text(tema)
+    if assignatura == "Física":
+        # Només als temes 2 o 3 (mai al tema 1)
+        m = re.match(r"^\s*(\d+)", tema)
+        num_tema = int(m.group(1)) if m else (idx_actual + 1)
+        return num_tema in (2, 3) or idx_actual in (1, 2)
+    if assignatura == "Matemàtiques":
+        return "vector" in t_norm or "geometria" in t_norm
+    return False
 
 
 # ==============================================================================
@@ -365,7 +341,6 @@ def render_visualitzador_fisica():
         v0x = v0 * math.cos(rad)
         v0y = v0 * math.sin(rad)
 
-        # Temps de vol resolent y0 + v0y*t - 0.5*g*t^2 = 0
         disc = v0y**2 + 2 * g * y0
         t_vol = (v0y + math.sqrt(max(0.0, disc))) / g if g > 0 else 0.0
         t_pujada = v0y / g
@@ -378,7 +353,6 @@ def render_visualitzador_fisica():
         m3.metric("Temps de vol (t_vol)", f"{t_vol:.2f} s")
         m4.metric("Components v₀", f"({v0x:.1f}, {v0y:.1f}) m/s")
 
-        # Generació de punts per al gràfic SVG
         n_pts = 60
         punts = []
         max_x_plot = max(x_max * 1.1, 10.0)
@@ -391,6 +365,7 @@ def render_visualitzador_fisica():
             punts.append((px, py))
 
         W, H, pad = 640, 270, 38
+
         def sx(val):
             return pad + (val / max_x_plot) * (W - 2 * pad)
 
@@ -429,15 +404,14 @@ def render_visualitzador_fisica():
             max_x += 10.0
 
         W, H, pad = 640, 250, 38
+
         def sx(t_val):
             return pad + (t_val / t_max) * (W - 2 * pad)
 
         def sy(x_val):
             return H - pad - ((x_val - min_x) / (max_x - min_x)) * (H - 2 * pad)
 
-        poly = " ".join(
-            f"{sx(t_max * i / n_pts):.1f},{sy(xs[i]):.1f}" for i in range(n_pts + 1)
-        )
+        poly = " ".join(f"{sx(t_max * i / n_pts):.1f},{sy(xs[i]):.1f}" for i in range(n_pts + 1))
         y_zero = sy(0.0)
 
         svg = f"""
@@ -553,7 +527,7 @@ def render_visualitzador_mates():
 
 
 # ==============================================================================
-# 5. ESTAT DE NAVEGACIÓ I CARREGA DE DADES
+# 5. ESTAT DE NAVEGACIÓ I CÀRREGA DE DADES
 # ==============================================================================
 if "vista" not in st.session_state:
     st.session_state["vista"] = "inici"  # "inici", "tema", "nou", "editar"
@@ -565,10 +539,6 @@ if "editor_autenticat" not in st.session_state:
     st.session_state["editor_autenticat"] = False
 
 tots_apunts = carregar_apunts()
-estats_locals = st.session_state.get("estats_locals", {})
-for a in tots_apunts:
-    if a["id"] in estats_locals:
-        a["Estat"] = estats_locals[a["id"]]
 
 assignatures_disponibles = sorted(
     set(ASSIGNATURES_BASE) | {a["Assignatura"] for a in tots_apunts if a.get("Assignatura")}
@@ -588,11 +558,11 @@ def obrir_tema(assignatura: str, tema_id: int | None = None):
 
 
 # ==============================================================================
-# 6. BARRA LATERAL (NAVEGACIÓ, ACCESSOS I SEGURETAT EDITOR)
+# 6. BARRA LATERAL (NAVEGACIÓ I SEGURETAT EDITOR)
 # ==============================================================================
 with st.sidebar:
     st.markdown("### 📘 Apunts 1r Batxillerat")
-    if st.button("🏠 Pantalla d'inici (Resum)", use_container_width=True):
+    if st.button("🏠 Pantalla d'inici", use_container_width=True):
         st.session_state["vista"] = "inici"
         st.rerun()
 
@@ -607,7 +577,6 @@ with st.sidebar:
             st.rerun()
 
     st.markdown("---")
-    # Control d'accés Mode Lector vs. Mode Editor
     with st.expander("🔐 Mode Editor (Contrasenya)", expanded=st.session_state["editor_autenticat"]):
         contrasenya_correcta = st.secrets.get("EDITOR_PASSWORD", "gefrca2026")
         if not st.session_state["editor_autenticat"]:
@@ -631,7 +600,7 @@ with st.sidebar:
 
 
 # ==============================================================================
-# 7. CERCADOR TRANSVERSAL GLOBAL (SEMPRE VISIBLE A DALT)
+# 7. CERCADOR TRANSVERSAL GLOBAL
 # ==============================================================================
 cerca = st.text_input(
     "🔍 Cerca transversal a tots els apunts",
@@ -690,37 +659,17 @@ if cerca.strip():
 # ==============================================================================
 # 8. VISTES PRINCIPALS: INICI / LECTURA DE TEMA / CREAR / EDITAR
 # ==============================================================================
-if st.session_state.get("avís_columna_estat"):
-    st.warning(
-        "Per desar l'estat de progrés permanentment a Supabase, executa al SQL Editor: "
-        "`ALTER TABLE \"Apunts 1r batxillerat\" ADD COLUMN IF NOT EXISTS \"Estat\" text DEFAULT 'Pendent';`"
-    )
-
 # ------------------------------------------------------------------------------
-# VISTA A: PANTALLA D'INICI (DASHBOARD GENERAL)
+# VISTA A: PANTALLA D'INICI
 # ------------------------------------------------------------------------------
 if st.session_state["vista"] == "inici":
-    st.markdown("## 📚 Tauler general d'apunts — 1r de Batxillerat")
-    st.caption("Selecciona una assignatura per consultar els esquemes, fórmules, visualitzadors i autoavaluacions.")
+    st.markdown("## 📚 Apunts de 1r de Batxillerat")
+    st.caption("Selecciona una assignatura per accedir als esquemes, fórmules i resums.")
 
-    total_temes = len(tots_apunts)
-    dominats = sum(1 for a in tots_apunts if a.get("Estat") == "Dominat")
-    repassant = sum(1 for a in tots_apunts if a.get("Estat") == "Repassant")
-    pct_global = int(round((dominats / total_temes) * 100)) if total_temes else 0
-
-    m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Total de temes", total_temes)
-    m2.metric("Dominats", dominats)
-    m3.metric("En repàs", repassant)
-    m4.metric("Progrés global", f"{pct_global}%")
-
-    st.markdown("### Assignatures")
     cols = st.columns(3)
     for i, assig in enumerate(assignatures_disponibles):
         temes_a = [a for a in tots_apunts if a["Assignatura"] == assig]
         n_t = len(temes_a)
-        n_dom = sum(1 for a in temes_a if a.get("Estat") == "Dominat")
-        pct = int(round((n_dom / n_t) * 100)) if n_t else 0
         ultim_tema = temes_a[-1]["Tema"] if temes_a else "Sense temes publicats encara"
         estil = get_estil(assig)
 
@@ -728,22 +677,16 @@ if st.session_state["vista"] == "inici":
             st.markdown(
                 f"""
                 <div class="subject-card" style="border-top: 4px solid {estil['color']};">
-                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.55rem;">
                         <span style="font-size:1.12rem;font-weight:700;">
                             {estil['svg']} &nbsp;{assig}
                         </span>
-                        <span style="font-size:0.8rem;font-weight:600;padding:2px 8px;border-radius:999px;background:{estil['color']}22;color:{estil['color']};">
+                        <span style="font-size:0.8rem;font-weight:600;padding:2px 9px;border-radius:999px;background:{estil['color']}22;color:{estil['color']};">
                             {n_t} {'tema' if n_t == 1 else 'temes'}
                         </span>
                     </div>
-                    <div class="progress-track">
-                        <div class="progress-fill" style="width:{pct}%;background:{estil['color']};"></div>
-                    </div>
-                    <div style="font-size:0.8rem;opacity:0.78;margin-bottom:0.35rem;">
-                        Progrés: <b>{n_dom}/{n_t}</b> dominats ({pct}%)
-                    </div>
-                    <div style="font-size:0.84rem;opacity:0.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                        Últim: {ultim_tema}
+                    <div style="font-size:0.85rem;opacity:0.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                        {ultim_tema}
                     </div>
                 </div>
                 """,
@@ -778,7 +721,6 @@ elif st.session_state["vista"] == "nou" and st.session_state["editor_autenticat"
                             "Tema": tema_nou.strip(),
                             "Autor": "Gerard",
                             "Contingut": contingut_nou.strip(),
-                            "Estat": "Pendent",
                         }
                     )
                     .execute()
@@ -854,7 +796,7 @@ else:
         idx_actual = ids_temes.index(st.session_state["tema_id_sel"])
         apunt = temes_assig[idx_actual]
 
-        # Selector superior de tema dins l'assignatura + Botó d'impressió
+        # Selector superior de tema + Botó d'impressió / PDF
         col_sel, col_print = st.columns([4, 1])
         with col_sel:
             opcions = {t["id"]: t["Tema"] for t in temes_assig}
@@ -888,55 +830,60 @@ else:
             unsafe_allow_html=True,
         )
 
-        # Barra de control de progrés + Botons d'edició (si Mode Editor està actiu)
-        estats_opcions = ["Pendent", "Repassant", "Dominat"]
-        estat_actual = apunt.get("Estat") if apunt.get("Estat") in estats_opcions else "Pendent"
-
-        col_prog, col_ed = st.columns([3, 2])
-        with col_prog:
-            nou_estat = st.radio(
-                "Estat d'estudi:",
-                options=estats_opcions,
-                index=estats_opcions.index(estat_actual),
-                horizontal=True,
-                key=f"estat_radio_{apunt['id']}",
-            )
-            if nou_estat != estat_actual:
-                actualitzar_estat_tema(apunt["id"], nou_estat)
+        # Botons d'edició (només visibles si Mode Editor està desbloquejat)
+        if st.session_state["editor_autenticat"]:
+            b1, b2, _ = st.columns([1, 1, 3])
+            if b1.button("✏️ Editar", use_container_width=True):
+                st.session_state["vista"] = "editar"
+                st.rerun()
+            if b2.button("🗑️ Eliminar", use_container_width=True):
+                supabase.table(TAULA).delete().eq("id", apunt["id"]).execute()
+                carregar_apunts.clear()
+                st.session_state["tema_id_sel"] = None
                 st.rerun()
 
-        with col_ed:
-            if st.session_state["editor_autenticat"]:
-                b1, b2 = st.columns(2)
-                if b1.button("✏️ Editar", use_container_width=True):
-                    st.session_state["vista"] = "editar"
-                    st.rerun()
-                if b2.button("🗑️ Eliminar", use_container_width=True):
-                    supabase.table(TAULA).delete().eq("id", apunt["id"]).execute()
-                    carregar_apunts.clear()
-                    st.session_state["tema_id_sel"] = None
-                    st.rerun()
-
-        # Preparar contingut i índex intern automàtic
+        # Índex intern automàtic amb botons/xips ben ressaltats
         contingut_render, seccions = preparar_contingut_amb_index(apunt.get("Contingut", ""))
 
         if len(seccions) >= 2:
             pills_html = "".join(
-                f'<a class="toc-pill" href="#{ancora}">{titol}</a>' for titol, ancora in seccions
+                f'<a class="toc-pill" href="#{ancora}"><span>▸</span> {titol}</a>'
+                for titol, ancora in seccions
             )
             st.markdown(
                 f"""
-                <div class="toc-box">
-                    <div class="toc-title">Índex del tema</div>
+                <style>
+                    .toc-box-{apunt['id']} {{
+                        border: 1.5px solid {estil['color']}55;
+                        border-left: 5px solid {estil['color']};
+                    }}
+                    .toc-box-{apunt['id']} .toc-title {{
+                        color: {estil['color']};
+                    }}
+                    .toc-box-{apunt['id']} .toc-pill {{
+                        background: {estil['color']}14;
+                        border: 1.5px solid {estil['color']}55;
+                        color: {estil['color']} !important;
+                    }}
+                    .toc-box-{apunt['id']} .toc-pill:hover {{
+                        background: {estil['color']} !important;
+                        border-color: {estil['color']} !important;
+                        color: #ffffff !important;
+                        transform: translateY(-1px);
+                        box-shadow: 0 4px 10px {estil['color']}44;
+                    }}
+                </style>
+                <div class="toc-box toc-box-{apunt['id']}">
+                    <div class="toc-title">Índex interactiu del tema · Clica per anar a l'apartat</div>
                     <div class="toc-links">{pills_html}</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
 
-        # Visualitzador interactiu integrat per a Física i Matemàtiques
-        if assig_actual in ("Física", "Matemàtiques"):
-            with st.expander("📐 Visualitzador interactiu de laboratori", expanded=False):
+        # Visualitzador interactiu (Física: temes 2 o 3; Matemàtiques: vectors/geometria)
+        if mostrar_visualitzador_en_tema(assig_actual, apunt["Tema"], idx_actual):
+            with st.expander("📐 Visualitzador interactiu", expanded=False):
                 if assig_actual == "Física":
                     render_visualitzador_fisica()
                 else:
