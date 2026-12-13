@@ -1,4 +1,3 @@
-import math
 import re
 import unicodedata
 import streamlit as st
@@ -37,11 +36,10 @@ ASSIGNATURES_BASE = [
     "Química",
 ]
 
-# Colors temàtics i icones/banderes vectorials (SVG) per assignatura
 ESTILS_ASSIGNATURES = {
     "Català": {
         "color": "#D9381E",
-        "svg": """<svg width="24" height="16" viewBox="0 0 24 16" style="border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.15);vertical-align:middle;">
+        "svg": """<svg width="24" height="16" viewBox="0 0 24 16" style="border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.18);vertical-align:middle;">
             <rect width="24" height="16" fill="#FCDD09"/>
             <rect y="1.78" width="24" height="1.78" fill="#DA121A"/>
             <rect y="5.33" width="24" height="1.78" fill="#DA121A"/>
@@ -51,14 +49,14 @@ ESTILS_ASSIGNATURES = {
     },
     "Castellà": {
         "color": "#C60B1E",
-        "svg": """<svg width="24" height="16" viewBox="0 0 24 16" style="border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.15);vertical-align:middle;">
+        "svg": """<svg width="24" height="16" viewBox="0 0 24 16" style="border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.18);vertical-align:middle;">
             <rect width="24" height="16" fill="#AA151B"/>
             <rect y="4" width="24" height="8" fill="#F1BF00"/>
         </svg>""",
     },
     "Anglès": {
         "color": "#1D4ED8",
-        "svg": """<svg width="24" height="16" viewBox="0 0 60 40" style="border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.15);vertical-align:middle;">
+        "svg": """<svg width="24" height="16" viewBox="0 0 60 40" style="border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.18);vertical-align:middle;">
             <rect width="60" height="40" fill="#012169"/>
             <path d="M0,0 L60,40 M60,0 L0,40" stroke="#FFF" stroke-width="8"/>
             <path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="4"/>
@@ -111,52 +109,94 @@ def get_estil(assignatura: str) -> dict:
 
 
 # ==============================================================================
-# 2. ESTILS CSS GLOBALS I MODE D'IMPRESSIÓ (@media print)
+# 2. SISTEMA DE DISSENY SAAS (TIPOGRAFIES, NETEJA STREAMLIT I @media print)
 # ==============================================================================
 st.markdown(
     """
 <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+
+    html, body, [class*="css"] {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    h1, h2, h3, h4, .brand-title, .topic-main-title {
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+        letter-spacing: -0.02em;
+    }
+    code, pre {
+        font-family: 'JetBrains Mono', monospace !important;
+    }
+
+    /* Amagar elements genèrics de Streamlit per un aspecte de web pròpia */
+    #MainMenu {visibility: hidden;}
+    footer {visibility: hidden;}
+    .stDeployButton {display: none !important;}
+    [data-testid="stDecoration"] {display: none !important;}
+    [data-testid="stStatusWidget"] {visibility: hidden;}
+
     .block-container {
-        padding-top: 1.6rem;
+        padding-top: 1.4rem;
         padding-bottom: 3rem;
-        max-width: 1120px;
+        max-width: 1140px;
+    }
+
+    /* Capçalera superior de marca */
+    .top-brand-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.65rem 1.1rem;
+        margin-bottom: 1.1rem;
+        border-radius: 14px;
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        background: var(--secondary-background-color);
+    }
+    .brand-badge {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.76rem;
+        font-weight: 600;
+        padding: 0.22rem 0.65rem;
+        border-radius: 999px;
+        background: rgba(2, 132, 199, 0.12);
+        color: #0284C7;
+        border: 1px solid rgba(2, 132, 199, 0.28);
     }
 
     /* Targetes de la pantalla d'inici */
     .subject-card {
-        border: 1px solid rgba(148, 163, 184, 0.28);
-        border-radius: 12px;
-        padding: 1.1rem 1.2rem;
-        margin-bottom: 0.45rem;
+        border: 1px solid rgba(148, 163, 184, 0.26);
+        border-radius: 14px;
+        padding: 1.15rem 1.25rem;
+        margin-bottom: 0.5rem;
         background: var(--secondary-background-color);
-        transition: transform 0.15s ease, box-shadow 0.15s ease;
+        transition: transform 0.18s cubic-bezier(.2,.8,.2,1), box-shadow 0.18s ease;
     }
     .subject-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+        transform: translateY(-3px);
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.09);
     }
 
-    /* Capçalera de tema i índex intern ressaltat */
+    /* Capçalera de tema i índex interactiu */
     .topic-header-card {
-        border-radius: 12px;
-        padding: 1.1rem 1.35rem;
-        margin-bottom: 1rem;
+        border-radius: 14px;
+        padding: 1.25rem 1.5rem;
+        margin-bottom: 1.1rem;
         border: 1px solid rgba(148, 163, 184, 0.25);
         background: var(--secondary-background-color);
     }
     .toc-box {
-        border-radius: 12px;
-        padding: 1rem 1.2rem;
-        margin-bottom: 1.35rem;
+        border-radius: 14px;
+        padding: 1rem 1.25rem;
+        margin-bottom: 1.4rem;
         background: var(--secondary-background-color);
-        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
     }
     .toc-title {
-        font-size: 0.85rem;
+        font-size: 0.8rem;
         font-weight: 800;
         text-transform: uppercase;
-        letter-spacing: 0.05em;
-        margin-bottom: 0.65rem;
+        letter-spacing: 0.06em;
+        margin-bottom: 0.7rem;
     }
     .toc-links {
         display: flex;
@@ -166,62 +206,83 @@ st.markdown(
     .toc-pill {
         display: inline-flex;
         align-items: center;
-        gap: 0.35rem;
-        padding: 0.42rem 0.85rem;
-        border-radius: 8px;
-        font-size: 0.9rem;
+        gap: 0.4rem;
+        padding: 0.44rem 0.9rem;
+        border-radius: 9px;
+        font-size: 0.89rem;
         font-weight: 600;
         text-decoration: none !important;
         transition: all 0.16s ease;
         box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
     }
 
+    /* Blocs de cita estil definició/nota */
+    blockquote {
+        border-left: 4px solid #0284C7 !important;
+        background: rgba(2, 132, 199, 0.06);
+        padding: 0.75rem 1rem !important;
+        border-radius: 0 10px 10px 0;
+        margin: 0.9rem 0 !important;
+    }
+
     /* Taules i desplegables d'autoavaluació */
     table {
         width: 100%;
         border-collapse: collapse;
-        margin: 0.9rem 0;
-        font-size: 0.95rem;
+        margin: 1rem 0;
+        font-size: 0.94rem;
+        border-radius: 10px;
+        overflow: hidden;
     }
     th {
         background-color: rgba(148, 163, 184, 0.14);
-        font-weight: 600;
+        font-weight: 700;
     }
     th, td {
-        padding: 0.55rem 0.75rem;
-        border: 1px solid rgba(148, 163, 184, 0.28);
+        padding: 0.6rem 0.8rem;
+        border: 1px solid rgba(148, 163, 184, 0.26);
     }
     details {
         border: 1px solid rgba(148, 163, 184, 0.32);
-        border-radius: 10px;
-        padding: 0.75rem 1rem;
-        margin-top: 1.1rem;
+        border-radius: 12px;
+        padding: 0.85rem 1.1rem;
+        margin-top: 1.2rem;
         background: var(--secondary-background-color);
     }
     summary {
         cursor: pointer;
-        font-weight: 600;
+        font-weight: 700;
     }
 
     /* Resultats de cerca */
     .search-hit {
         border-left: 4px solid #0284C7;
-        padding: 0.75rem 1rem;
-        margin-bottom: 0.6rem;
-        border-radius: 0 10px 10px 0;
+        padding: 0.8rem 1.05rem;
+        margin-bottom: 0.65rem;
+        border-radius: 0 12px 12px 0;
         background: var(--secondary-background-color);
         border-top: 1px solid rgba(148, 163, 184, 0.2);
         border-right: 1px solid rgba(148, 163, 184, 0.2);
         border-bottom: 1px solid rgba(148, 163, 184, 0.2);
     }
 
+    /* Full de fórmules */
+    .formula-card {
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        border-radius: 12px;
+        padding: 0.95rem 1.15rem;
+        margin-bottom: 0.85rem;
+        background: var(--secondary-background-color);
+        break-inside: avoid;
+    }
+
     /* Peu de pàgina formal */
     .footer-copyright {
-        margin-top: 2.5rem;
+        margin-top: 2.8rem;
         padding-top: 1rem;
         border-top: 1px solid rgba(148, 163, 184, 0.25);
         text-align: center;
-        font-size: 0.85rem;
+        font-size: 0.84rem;
         opacity: 0.75;
     }
 
@@ -231,10 +292,11 @@ st.markdown(
     @media print {
         [data-testid="stSidebar"],
         header[data-testid="stHeader"],
-        .no-print,
+        .top-brand-bar,
         .stButton,
         .stTextInput,
         .stRadio,
+        .stToggle,
         .stExpander,
         .toc-box {
             display: none !important;
@@ -268,7 +330,7 @@ st.markdown(
 
 
 # ==============================================================================
-# 3. GESTIÓ DE DADES I UTILITATS
+# 3. GESTIÓ DE DADES, EXTRACCIÓ DE FÓRMULES I UTILITATS
 # ==============================================================================
 def normalitzar_text(txt: str) -> str:
     txt = unicodedata.normalize("NFD", txt or "")
@@ -307,10 +369,8 @@ def preparar_contingut_amb_index(contingut: str):
 
 
 def mostrar_visualitzador_en_tema(assignatura: str, tema: str, idx_actual: int) -> bool:
-    """Determina si el tema actual disposa de visualitzador interactiu."""
     t_norm = normalitzar_text(tema)
     if assignatura == "Física":
-        # Només als temes 2 o 3 (mai al tema 1)
         m = re.match(r"^\s*(\d+)", tema)
         num_tema = int(m.group(1)) if m else (idx_actual + 1)
         return num_tema in (2, 3) or idx_actual in (1, 2)
@@ -319,230 +379,504 @@ def mostrar_visualitzador_en_tema(assignatura: str, tema: str, idx_actual: int) 
     return False
 
 
-# ==============================================================================
-# 4. VISUALITZADORS INTERACTIUS PER A FÍSICA I MATEMÀTIQUES
-# ==============================================================================
-def render_visualitzador_fisica():
-    mode = st.radio(
-        "Simulació física:",
-        ["Tir parabòlic i caiguda lliure", "Moviment rectilini (MRU / MRUA)"],
-        horizontal=True,
-        key="vis_fis_mode",
-    )
-
-    if mode == "Tir parabòlic i caiguda lliure":
-        c1, c2, c3 = st.columns(3)
-        v0 = c1.slider("Velocitat inicial v₀ (m/s)", 2.0, 50.0, 20.0, 0.5)
-        angle = c2.slider("Angle de llançament α (°)", 0, 90, 45, 1)
-        y0 = c3.slider("Alçada inicial y₀ (m)", 0.0, 50.0, 0.0, 1.0)
-
-        g = 9.81
-        rad = math.radians(angle)
-        v0x = v0 * math.cos(rad)
-        v0y = v0 * math.sin(rad)
-
-        disc = v0y**2 + 2 * g * y0
-        t_vol = (v0y + math.sqrt(max(0.0, disc))) / g if g > 0 else 0.0
-        t_pujada = v0y / g
-        y_max = y0 + v0y * t_pujada - 0.5 * g * (t_pujada**2)
-        x_max = v0x * t_vol
-
-        m1, m2, m3, m4 = st.columns(4)
-        m1.metric("Alçada màxima (y_max)", f"{y_max:.2f} m")
-        m2.metric("Abast horitzontal (x_max)", f"{x_max:.2f} m")
-        m3.metric("Temps de vol (t_vol)", f"{t_vol:.2f} s")
-        m4.metric("Components v₀", f"({v0x:.1f}, {v0y:.1f}) m/s")
-
-        n_pts = 60
-        punts = []
-        max_x_plot = max(x_max * 1.1, 10.0)
-        max_y_plot = max(y_max * 1.15, 10.0)
-
-        for i in range(n_pts + 1):
-            t = t_vol * i / n_pts
-            px = v0x * t
-            py = max(0.0, y0 + v0y * t - 0.5 * g * t * t)
-            punts.append((px, py))
-
-        W, H, pad = 640, 270, 38
-
-        def sx(val):
-            return pad + (val / max_x_plot) * (W - 2 * pad)
-
-        def sy(val):
-            return H - pad - (val / max_y_plot) * (H - 2 * pad)
-
-        poly = " ".join(f"{sx(px):.1f},{sy(py):.1f}" for px, py in punts)
-        apex_x, apex_y = sx(v0x * t_pujada), sy(y_max)
-
-        svg = f"""
-        <svg viewBox="0 0 {W} {H}" style="width:100%;max-height:290px;background:#0f172a;border-radius:10px;margin-top:0.5rem;">
-            <line x1="{pad}" y1="{H-pad}" x2="{W-pad}" y2="{H-pad}" stroke="#64748b" stroke-width="1.5"/>
-            <line x1="{pad}" y1="{pad}" x2="{pad}" y2="{H-pad}" stroke="#64748b" stroke-width="1.5"/>
-            <polyline fill="none" stroke="#38bdf8" stroke-width="3" points="{poly}"/>
-            <circle cx="{apex_x:.1f}" cy="{apex_y:.1f}" r="4.5" fill="#facc15"/>
-            <text x="{apex_x+6:.1f}" y="{max(apex_y-6, 18):.1f}" fill="#facc15" font-size="11" font-family="sans-serif">
-                y_max = {y_max:.1f} m
-            </text>
-            <text x="{W-pad-55}" y="{H-12}" fill="#94a3b8" font-size="11" font-family="sans-serif">x ({max_x_plot:.0f} m)</text>
-            <text x="10" y="{pad-10}" fill="#94a3b8" font-size="11" font-family="sans-serif">y ({max_y_plot:.0f} m)</text>
-        </svg>
-        """
-        st.markdown(svg, unsafe_allow_html=True)
-
-    else:
-        c1, c2, c3 = st.columns(3)
-        x0 = c1.slider("Posició inicial x₀ (m)", -20.0, 20.0, 0.0, 1.0)
-        v0 = c2.slider("Velocitat inicial v₀ (m/s)", -15.0, 25.0, 5.0, 0.5)
-        acc = c3.slider("Acceleració a (m/s²)", -5.0, 8.0, 2.0, 0.5)
-
-        t_max = 10.0
-        n_pts = 50
-        xs = [x0 + v0 * (t_max * i / n_pts) + 0.5 * acc * ((t_max * i / n_pts) ** 2) for i in range(n_pts + 1)]
-        min_x, max_x = min(min(xs), -10.0), max(max(xs), 10.0)
-        if abs(max_x - min_x) < 1e-6:
-            max_x += 10.0
-
-        W, H, pad = 640, 250, 38
-
-        def sx(t_val):
-            return pad + (t_val / t_max) * (W - 2 * pad)
-
-        def sy(x_val):
-            return H - pad - ((x_val - min_x) / (max_x - min_x)) * (H - 2 * pad)
-
-        poly = " ".join(f"{sx(t_max * i / n_pts):.1f},{sy(xs[i]):.1f}" for i in range(n_pts + 1))
-        y_zero = sy(0.0)
-
-        svg = f"""
-        <svg viewBox="0 0 {W} {H}" style="width:100%;max-height:270px;background:#0f172a;border-radius:10px;margin-top:0.5rem;">
-            <line x1="{pad}" y1="{y_zero:.1f}" x2="{W-pad}" y2="{y_zero:.1f}" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4"/>
-            <line x1="{pad}" y1="{pad}" x2="{pad}" y2="{H-pad}" stroke="#64748b" stroke-width="1.5"/>
-            <polyline fill="none" stroke="#34d399" stroke-width="3" points="{poly}"/>
-            <text x="{W-pad-45}" y="{H-12}" fill="#94a3b8" font-size="11" font-family="sans-serif">t (10 s)</text>
-            <text x="10" y="{pad-10}" fill="#94a3b8" font-size="11" font-family="sans-serif">x(t) [{min_x:.0f} a {max_x:.0f} m]</text>
-        </svg>
-        """
-        st.markdown(svg, unsafe_allow_html=True)
-        st.caption(f"Posició als 10 s: **{xs[-1]:.2f} m** · Velocitat final als 10 s: **{v0 + acc * 10:.2f} m/s**")
-
-
-def render_visualitzador_mates():
-    mode = st.radio(
-        "Eina matemàtica:",
-        ["Vectors al pla (ℝ²)", "Equacions de la recta (y = mx + n)"],
-        horizontal=True,
-        key="vis_mat_mode",
-    )
-
-    if mode == "Vectors al pla (ℝ²)":
-        c1, c2 = st.columns(2)
-        with c1:
-            ux = st.number_input("Vector u — component x (u₁)", -10.0, 10.0, 4.0, 0.5)
-            uy = st.number_input("Vector u — component y (u₂)", -10.0, 10.0, 2.0, 0.5)
-        with c2:
-            vx = st.number_input("Vector v — component x (v₁)", -10.0, 10.0, -2.0, 0.5)
-            vy = st.number_input("Vector v — component y (v₂)", -10.0, 10.0, 3.0, 0.5)
-
-        mod_u = math.hypot(ux, uy)
-        mod_v = math.hypot(vx, vy)
-        prod_esc = ux * vx + uy * vy
-        sx_vec, sy_vec = ux + vx, uy + vy
-
-        if mod_u > 0 and mod_v > 0:
-            cos_a = max(-1.0, min(1.0, prod_esc / (mod_u * mod_v)))
-            angle_deg = math.degrees(math.acos(cos_a))
-            angle_str = f"{angle_deg:.2f}°"
-        else:
-            angle_str = "Indefinit (vector nul)"
-
-        m1, m2, m3, m4 = st.columns(4)
-        m1.metric("|u| / |v|", f"{mod_u:.2f} / {mod_v:.2f}")
-        m2.metric("Suma u + v", f"({sx_vec:.1f}, {sy_vec:.1f})")
-        m3.metric("Producte escalar u·v", f"{prod_esc:.2f}")
-        m4.metric("Angle entre u i v", angle_str)
-
-        W, H = 560, 280
-        cx, cy = W / 2, H / 2
-        escala = 11.0
-
-        def px(x):
-            return cx + x * escala
-
-        def py(y):
-            return cy - y * escala
-
-        svg = f"""
-        <svg viewBox="0 0 {W} {H}" style="width:100%;max-height:300px;background:#0f172a;border-radius:10px;margin-top:0.5rem;">
-            <defs>
-                <marker id="arrowU" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-                    <path d="M0,0 L0,6 L7,3 z" fill="#38bdf8"/>
-                </marker>
-                <marker id="arrowV" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-                    <path d="M0,0 L0,6 L7,3 z" fill="#f472b6"/>
-                </marker>
-                <marker id="arrowS" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-                    <path d="M0,0 L0,6 L7,3 z" fill="#a78bfa"/>
-                </marker>
-            </defs>
-            <line x1="20" y1="{cy}" x2="{W-20}" y2="{cy}" stroke="#475569" stroke-width="1"/>
-            <line x1="{cx}" y1="15" x2="{cx}" y2="{H-15}" stroke="#475569" stroke-width="1"/>
-            <line x1="{cx}" y1="{cy}" x2="{px(ux):.1f}" y2="{py(uy):.1f}" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrowU)"/>
-            <line x1="{cx}" y1="{cy}" x2="{px(vx):.1f}" y2="{py(vy):.1f}" stroke="#f472b6" stroke-width="2.5" marker-end="url(#arrowV)"/>
-            <line x1="{cx}" y1="{cy}" x2="{px(sx_vec):.1f}" y2="{py(sy_vec):.1f}" stroke="#a78bfa" stroke-width="2" stroke-dasharray="4" marker-end="url(#arrowS)"/>
-            <text x="16" y="24" fill="#38bdf8" font-size="12" font-family="sans-serif">u = ({ux:.1f}, {uy:.1f})</text>
-            <text x="16" y="42" fill="#f472b6" font-size="12" font-family="sans-serif">v = ({vx:.1f}, {vy:.1f})</text>
-            <text x="16" y="60" fill="#a78bfa" font-size="12" font-family="sans-serif">u + v = ({sx_vec:.1f}, {sy_vec:.1f})</text>
-        </svg>
-        """
-        st.markdown(svg, unsafe_allow_html=True)
-
-    else:
-        c1, c2 = st.columns(2)
-        m_val = c1.slider("Pendent (m)", -5.0, 5.0, 1.5, 0.25)
-        n_val = c2.slider("Ordenada a l'origen (n)", -8.0, 8.0, 2.0, 0.5)
-
-        st.markdown(
-            f"**Explícita:** $y = {m_val}x + ({n_val})$ &nbsp;|&nbsp; "
-            f"**Vector director:** $\\vec{{u}} = (1, {m_val})$ &nbsp;|&nbsp; "
-            f"**General:** ${m_val}x - y + ({n_val}) = 0$"
-        )
-
-        W, H = 560, 260
-        cx, cy = W / 2, H / 2
-        escala = 13.0
-        x1, x2 = -15.0, 15.0
-        y1, y2 = m_val * x1 + n_val, m_val * x2 + n_val
-
-        svg = f"""
-        <svg viewBox="0 0 {W} {H}" style="width:100%;max-height:280px;background:#0f172a;border-radius:10px;margin-top:0.4rem;">
-            <line x1="20" y1="{cy}" x2="{W-20}" y2="{cy}" stroke="#475569" stroke-width="1"/>
-            <line x1="{cx}" y1="15" x2="{cx}" y2="{H-15}" stroke="#475569" stroke-width="1"/>
-            <line x1="{cx + x1*escala:.1f}" y1="{cy - y1*escala:.1f}" x2="{cx + x2*escala:.1f}" y2="{cy - y2*escala:.1f}" stroke="#c084fc" stroke-width="3"/>
-            <circle cx="{cx:.1f}" cy="{cy - n_val*escala:.1f}" r="4.5" fill="#facc15"/>
-            <text x="{cx + 8:.1f}" y="{cy - n_val*escala - 6:.1f}" fill="#facc15" font-size="11" font-family="sans-serif">(0, {n_val})</text>
-        </svg>
-        """
-        st.markdown(svg, unsafe_allow_html=True)
+def extreure_formules_tema(contingut: str) -> list[str]:
+    """Extreu fórmules en bloc $$...$$ i cites clau d'un tema."""
+    blocs = re.findall(r"\$\$(.+?)\$\$", contingut, flags=re.DOTALL)
+    return [f"$$\n{b.strip()}\n$$" for b in blocs if b.strip()]
 
 
 # ==============================================================================
-# 5. ESTAT DE NAVEGACIÓ I CÀRREGA DE DADES
+# 4. LABORATORIS INTERACTIUS A 60 FPS (HTML5 CANVAS + JAVASCRIPT)
+# ==============================================================================
+def render_laboratori_fisica_60fps():
+    html_fisica = r"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <meta charset="utf-8">
+    <style>
+        * { box-sizing: border-box; font-family: 'Inter', -apple-system, sans-serif; }
+        body { margin: 0; background: #0f172a; color: #f8fafc; padding: 14px; border-radius: 12px; }
+        .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+        .tab-btn {
+            background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
+            padding: 7px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px;
+        }
+        .tab-btn.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
+        .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 10px; }
+        .ctrl { background: #1e293b; padding: 8px 11px; border-radius: 8px; border: 1px solid #334155; }
+        .ctrl label { display: flex; justify-content: space-between; font-size: 12px; color: #94a3b8; margin-bottom: 4px; }
+        .ctrl label span { color: #38bdf8; font-weight: 700; }
+        input[type=range] { width: 100%; accent-color: #38bdf8; cursor: pointer; }
+        .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+        .metric { background: #1e293b; padding: 7px 10px; border-radius: 8px; text-align: center; border: 1px solid #334155; }
+        .metric .k { font-size: 11px; color: #94a3b8; }
+        .metric .v { font-size: 14px; font-weight: 700; color: #facc15; margin-top: 2px; }
+        canvas { width: 100%; height: 270px; background: #020617; border-radius: 10px; border: 1px solid #1e293b; display: block; }
+        .toolbar { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
+        .action-btn {
+            background: #0284c7; color: #fff; border: none; padding: 6px 14px;
+            border-radius: 7px; font-weight: 600; font-size: 12px; cursor: pointer;
+        }
+        .action-btn.sec { background: #334155; }
+    </style>
+    </head>
+    <body>
+        <div class="tabs">
+            <button class="tab-btn active" id="btnTab1" onclick="setMode('parabolic')">Tir parabòlic i caiguda lliure</button>
+            <button class="tab-btn" id="btnTab2" onclick="setMode('rectilini')">Moviment rectilini (MRU / MRUA)</button>
+        </div>
+
+        <div id="panelParabolic">
+            <div class="controls">
+                <div class="ctrl"><label>Velocitat inicial v₀ <span id="lblV0">22 m/s</span></label><input type="range" id="inV0" min="4" max="50" step="0.5" value="22"></div>
+                <div class="ctrl"><label>Angle α <span id="lblAng">45°</span></label><input type="range" id="inAng" min="0" max="90" step="1" value="45"></div>
+                <div class="ctrl"><label>Alçada inicial y₀ <span id="lblY0">0 m</span></label><input type="range" id="inY0" min="0" max="40" step="1" value="0"></div>
+            </div>
+            <div class="metrics">
+                <div class="metric"><div class="k">Alçada màx. (y_max)</div><div class="v" id="mYmax">-</div></div>
+                <div class="metric"><div class="k">Abast (x_max)</div><div class="v" id="mXmax">-</div></div>
+                <div class="metric"><div class="k">Temps de vol</div><div class="v" id="mTvol">-</div></div>
+                <div class="metric"><div class="k">Components (v₀x, v₀y)</div><div class="v" id="mComp">-</div></div>
+            </div>
+        </div>
+
+        <div id="panelRectilini" style="display:none;">
+            <div class="controls">
+                <div class="ctrl"><label>Posició inicial x₀ <span id="lblX0">0 m</span></label><input type="range" id="inX0" min="-20" max="20" step="1" value="0"></div>
+                <div class="ctrl"><label>Velocitat inicial v₀ <span id="lblVr0">4 m/s</span></label><input type="range" id="inVr0" min="-15" max="20" step="0.5" value="4"></div>
+                <div class="ctrl"><label>Acceleració a <span id="lblAcc">2.0 m/s²</span></label><input type="range" id="inAcc" min="-5" max="8" step="0.5" value="2"></div>
+            </div>
+            <div class="metrics">
+                <div class="metric"><div class="k">Posició t = 5 s</div><div class="v" id="mX5">-</div></div>
+                <div class="metric"><div class="k">Posició t = 10 s</div><div class="v" id="mX10">-</div></div>
+                <div class="metric"><div class="k">Velocitat t = 10 s</div><div class="v" id="mV10">-</div></div>
+                <div class="metric"><div class="k">Tipus moviment</div><div class="v" id="mTipus">-</div></div>
+            </div>
+        </div>
+
+        <canvas id="cv" width="820" height="270"></canvas>
+        <div class="toolbar">
+            <button class="action-btn" id="btnPlay" onclick="togglePlay()">⏸ Pausa</button>
+            <button class="action-btn sec" onclick="restartAnim()">↺ Reiniciar animació</button>
+            <span style="font-size:12px;color:#94a3b8;margin-left:auto;" id="timeReadout">t = 0.00 s</span>
+        </div>
+
+    <script>
+        const cv = document.getElementById('cv');
+        const ctx = cv.getContext('2d');
+        let mode = 'parabolic';
+        let playing = true;
+        let animT = 0;
+        let lastTs = performance.now();
+
+        function setMode(m) {
+            mode = m;
+            animT = 0;
+            document.getElementById('btnTab1').classList.toggle('active', m === 'parabolic');
+            document.getElementById('btnTab2').classList.toggle('active', m === 'rectilini');
+            document.getElementById('panelParabolic').style.display = m === 'parabolic' ? 'block' : 'none';
+            document.getElementById('panelRectilini').style.display = m === 'rectilini' ? 'block' : 'none';
+        }
+        function togglePlay() {
+            playing = !playing;
+            document.getElementById('btnPlay').textContent = playing ? '⏸ Pausa' : '▶ Reproduir';
+        }
+        function restartAnim() { animT = 0; playing = true; document.getElementById('btnPlay').textContent = '⏸ Pausa'; }
+
+        function drawArrow(x1, y1, x2, y2, color) {
+            const ang = Math.atan2(y2 - y1, x2 - x1);
+            ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2.2;
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - 8 * Math.cos(ang - 0.4), y2 - 8 * Math.sin(ang - 0.4));
+            ctx.lineTo(x2 - 8 * Math.cos(ang + 0.4), y2 - 8 * Math.sin(ang + 0.4));
+            ctx.closePath(); ctx.fill();
+        }
+
+        function loop(ts) {
+            const dt = Math.min(0.05, (ts - lastTs) / 1000);
+            lastTs = ts;
+            ctx.clearRect(0, 0, cv.width, cv.height);
+
+            // Graella de fons
+            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
+            for (let x = 40; x < cv.width; x += 40) { ctx.beginPath(); ctx.moveTo(x, 15); ctx.lineTo(x, cv.height - 25); ctx.stroke(); }
+            for (let y = 20; y < cv.height - 20; y += 35) { ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(cv.width - 20, y); ctx.stroke(); }
+
+            if (mode === 'parabolic') {
+                const v0 = parseFloat(document.getElementById('inV0').value);
+                const ang = parseFloat(document.getElementById('inAng').value);
+                const y0 = parseFloat(document.getElementById('inY0').value);
+                document.getElementById('lblV0').textContent = v0.toFixed(1) + ' m/s';
+                document.getElementById('lblAng').textContent = ang + '°';
+                document.getElementById('lblY0').textContent = y0 + ' m';
+
+                const g = 9.81;
+                const rad = ang * Math.PI / 180;
+                const v0x = v0 * Math.cos(rad);
+                const v0y = v0 * Math.sin(rad);
+                const tVol = (v0y + Math.sqrt(v0y*v0y + 2*g*y0)) / g;
+                const tPuj = v0y / g;
+                const yMax = y0 + v0y*tPuj - 0.5*g*tPuj*tPuj;
+                const xMax = v0x * tVol;
+
+                document.getElementById('mYmax').textContent = yMax.toFixed(2) + ' m';
+                document.getElementById('mXmax').textContent = xMax.toFixed(2) + ' m';
+                document.getElementById('mTvol').textContent = tVol.toFixed(2) + ' s';
+                document.getElementById('mComp').textContent = `(${v0x.toFixed(1)}, ${v0y.toFixed(1)})`;
+
+                if (playing && tVol > 0) {
+                    animT += dt;
+                    if (animT > tVol) animT = 0;
+                }
+                document.getElementById('timeReadout').textContent = `t = ${animT.toFixed(2)} s`;
+
+                const maxX = Math.max(xMax * 1.12, 12);
+                const maxY = Math.max(yMax * 1.18, 12);
+                const padL = 45, padB = 30, padT = 20, padR = 25;
+                const sx = x => padL + (x / maxX) * (cv.width - padL - padR);
+                const sy = y => (cv.height - padB) - (y / maxY) * (cv.height - padT - padB);
+
+                // Eixos
+                ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.6;
+                ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, cv.height - padB); ctx.lineTo(cv.width - padR, cv.height - padB); ctx.stroke();
+
+                // Trajectòria completa
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.38)'; ctx.lineWidth = 2.5; ctx.setLineDash([5, 4]);
+                ctx.beginPath();
+                for (let i = 0; i <= 80; i++) {
+                    const t = (tVol * i) / 80;
+                    const px = sx(v0x * t), py = sy(Math.max(0, y0 + v0y*t - 0.5*g*t*t));
+                    i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+                }
+                ctx.stroke(); ctx.setLineDash([]);
+
+                // Mòbil actual i vectors
+                const curX = v0x * animT;
+                const curY = Math.max(0, y0 + v0y * animT - 0.5 * g * animT * animT);
+                const curVy = v0y - g * animT;
+                const cx = sx(curX), cy = sy(curY);
+
+                ctx.fillStyle = '#facc15';
+                ctx.beginPath(); ctx.arc(cx, cy, 6.5, 0, Math.PI * 2); ctx.fill();
+
+                drawArrow(cx, cy, cx + v0x * 1.4, cy, '#34d399');
+                drawArrow(cx, cy, cx, cy - curVy * 1.4, '#f472b6');
+                drawArrow(cx, cy, cx + v0x * 1.4, cy - curVy * 1.4, '#38bdf8');
+            } else {
+                const x0 = parseFloat(document.getElementById('inX0').value);
+                const v0 = parseFloat(document.getElementById('inVr0').value);
+                const a = parseFloat(document.getElementById('inAcc').value);
+                document.getElementById('lblX0').textContent = x0 + ' m';
+                document.getElementById('lblVr0').textContent = v0.toFixed(1) + ' m/s';
+                document.getElementById('lblAcc').textContent = a.toFixed(1) + ' m/s²';
+
+                const tMax = 10;
+                const x5 = x0 + v0*5 + 0.5*a*25;
+                const x10 = x0 + v0*10 + 0.5*a*100;
+                const v10 = v0 + a*10;
+                document.getElementById('mX5').textContent = x5.toFixed(1) + ' m';
+                document.getElementById('mX10').textContent = x10.toFixed(1) + ' m';
+                document.getElementById('mV10').textContent = v10.toFixed(1) + ' m/s';
+                document.getElementById('mTipus').textContent = Math.abs(a) < 1e-6 ? 'MRU (a = 0)' : 'MRUA';
+
+                if (playing) {
+                    animT += dt;
+                    if (animT > tMax) animT = 0;
+                }
+                document.getElementById('timeReadout').textContent = `t = ${animT.toFixed(2)} s / 10 s`;
+
+                let minX = -10, maxX = 10;
+                for (let i = 0; i <= 50; i++) {
+                    const t = (tMax * i) / 50;
+                    const val = x0 + v0*t + 0.5*a*t*t;
+                    if (val < minX) minX = val;
+                    if (val > maxX) maxX = val;
+                }
+                const padL = 45, padB = 30, padT = 20, padR = 25;
+                const sx = t => padL + (t / tMax) * (cv.width - padL - padR);
+                const sy = x => (cv.height - padB) - ((x - minX) / (maxX - minX)) * (cv.height - padT - padB);
+
+                ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.4;
+                ctx.beginPath(); ctx.moveTo(padL, sy(0)); ctx.lineTo(cv.width - padR, sy(0)); ctx.stroke();
+
+                ctx.strokeStyle = '#34d399'; ctx.lineWidth = 3;
+                ctx.beginPath();
+                for (let i = 0; i <= 80; i++) {
+                    const t = (tMax * i) / 80;
+                    const px = sx(t), py = sy(x0 + v0*t + 0.5*a*t*t);
+                    i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                const curX = x0 + v0*animT + 0.5*a*animT*animT;
+                ctx.fillStyle = '#facc15';
+                ctx.beginPath(); ctx.arc(sx(animT), sy(curX), 6.5, 0, Math.PI * 2); ctx.fill();
+            }
+            requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+    </script>
+    </body>
+    </html>
+    """
+    components.html(html_fisica, height=430)
+
+
+def render_laboratori_mates_60fps():
+    html_mates = r"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <meta charset="utf-8">
+    <style>
+        * { box-sizing: border-box; font-family: 'Inter', -apple-system, sans-serif; }
+        body { margin: 0; background: #0f172a; color: #f8fafc; padding: 14px; border-radius: 12px; }
+        .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+        .tab-btn {
+            background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
+            padding: 7px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px;
+        }
+        .tab-btn.active { background: #7c3aed; color: #fff; border-color: #a78bfa; }
+        .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+        .metric { background: #1e293b; padding: 7px 10px; border-radius: 8px; text-align: center; border: 1px solid #334155; }
+        .metric .k { font-size: 11px; color: #94a3b8; }
+        .metric .v { font-size: 13px; font-weight: 700; color: #c4b5fd; margin-top: 2px; }
+        canvas { width: 100%; height: 290px; background: #020617; border-radius: 10px; border: 1px solid #1e293b; display: block; cursor: grab; touch-action: none; }
+        canvas:active { cursor: grabbing; }
+        .eq-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; font-size: 12px; }
+        .eq-item { background: #1e293b; padding: 7px 10px; border-radius: 8px; border: 1px solid #334155; font-family: monospace; }
+        .eq-item b { color: #a78bfa; font-family: sans-serif; }
+    </style>
+    </head>
+    <body>
+        <div class="tabs">
+            <button class="tab-btn active" id="btnM1" onclick="setMode('vectors')">Vectors al pla ℝ² (arrossega les puntes!)</button>
+            <button class="tab-btn" id="btnM2" onclick="setMode('recta')">Les 6 equacions de la recta (arrossega els punts A i B)</button>
+        </div>
+
+        <div id="infoVectors">
+            <div class="metrics">
+                <div class="metric"><div class="k">Vector u / Vector v</div><div class="v" id="mUV">-</div></div>
+                <div class="metric"><div class="k">Suma u + v</div><div class="v" id="mSuma">-</div></div>
+                <div class="metric"><div class="k">Producte escalar u·v</div><div class="v" id="mDot">-</div></div>
+                <div class="metric"><div class="k">Angle α</div><div class="v" id="mAng">-</div></div>
+            </div>
+        </div>
+
+        <div id="infoRecta" style="display:none;">
+            <div class="metrics">
+                <div class="metric"><div class="k">Punt A</div><div class="v" id="mPA">-</div></div>
+                <div class="metric"><div class="k">Punt B</div><div class="v" id="mPB">-</div></div>
+                <div class="metric"><div class="k">Vector director u</div><div class="v" id="mDir">-</div></div>
+                <div class="metric"><div class="k">Pendent (m)</div><div class="v" id="mPend">-</div></div>
+            </div>
+        </div>
+
+        <canvas id="cv" width="820" height="290"></canvas>
+
+        <div id="eqRectaBox" class="eq-grid" style="display:none;">
+            <div class="eq-item"><b>1. Vectorial:</b> <span id="eq1"></span></div>
+            <div class="eq-item"><b>2. Paramètriques:</b> <span id="eq2"></span></div>
+            <div class="eq-item"><b>3. Contínua:</b> <span id="eq3"></span></div>
+            <div class="eq-item"><b>4. General:</b> <span id="eq4"></span></div>
+            <div class="eq-item"><b>5. Punt-pendent:</b> <span id="eq5"></span></div>
+            <div class="eq-item"><b>6. Explícita:</b> <span id="eq6"></span></div>
+        </div>
+
+    <script>
+        const cv = document.getElementById('cv');
+        const ctx = cv.getContext('2d');
+        const scale = 26;
+        let mode = 'vectors';
+        let dragging = null;
+
+        let u = { x: 4, y: 2 };
+        let v = { x: -2, y: 3 };
+        let pA = { x: -3, y: -1 };
+        let pB = { x: 3, y: 3 };
+
+        function setMode(m) {
+            mode = m;
+            document.getElementById('btnM1').classList.toggle('active', m === 'vectors');
+            document.getElementById('btnM2').classList.toggle('active', m === 'recta');
+            document.getElementById('infoVectors').style.display = m === 'vectors' ? 'block' : 'none';
+            document.getElementById('infoRecta').style.display = m === 'recta' ? 'block' : 'none';
+            document.getElementById('eqRectaBox').style.display = m === 'recta' ? 'grid' : 'none';
+            render();
+        }
+
+        function toCanvas(pt) {
+            return { x: cv.width / 2 + pt.x * scale, y: cv.height / 2 - pt.y * scale };
+        }
+        function fromCanvas(px, py) {
+            const rect = cv.getBoundingClientRect();
+            const cx = (px - rect.left) * (cv.width / rect.width);
+            const cy = (py - rect.top) * (cv.height / rect.height);
+            return {
+                x: Math.round(((cx - cv.width / 2) / scale) * 2) / 2,
+                y: Math.round(((cv.height / 2 - cy) / scale) * 2) / 2
+            };
+        }
+
+        cv.addEventListener('pointerdown', e => {
+            const m = fromCanvas(e.clientX, e.clientY);
+            if (mode === 'vectors') {
+                if (Math.hypot(m.x - u.x, m.y - u.y) < 1.1) dragging = 'u';
+                else if (Math.hypot(m.x - v.x, m.y - v.y) < 1.1) dragging = 'v';
+            } else {
+                if (Math.hypot(m.x - pA.x, m.y - pA.y) < 1.1) dragging = 'A';
+                else if (Math.hypot(m.x - pB.x, m.y - pB.y) < 1.1) dragging = 'B';
+            }
+        });
+        window.addEventListener('pointermove', e => {
+            if (!dragging) return;
+            const m = fromCanvas(e.clientX, e.clientY);
+            m.x = Math.max(-14, Math.min(14, m.x));
+            m.y = Math.max(-5, Math.min(5, m.y));
+            if (dragging === 'u') u = m;
+            if (dragging === 'v') v = m;
+            if (dragging === 'A') pA = m;
+            if (dragging === 'B') pB = m;
+            render();
+        });
+        window.addEventListener('pointerup', () => dragging = null);
+
+        function drawArrow(p1, p2, color, dash = []) {
+            const c1 = toCanvas(p1), c2 = toCanvas(p2);
+            const ang = Math.atan2(c2.y - c1.y, c2.x - c1.x);
+            ctx.save();
+            ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2.6; ctx.setLineDash(dash);
+            ctx.beginPath(); ctx.moveTo(c1.x, c1.y); ctx.lineTo(c2.x, c2.y); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.moveTo(c2.x, c2.y);
+            ctx.lineTo(c2.x - 10 * Math.cos(ang - 0.38), c2.y - 10 * Math.sin(ang - 0.38));
+            ctx.lineTo(c2.x - 10 * Math.cos(ang + 0.38), c2.y - 10 * Math.sin(ang + 0.38));
+            ctx.closePath(); ctx.fill();
+            ctx.restore();
+        }
+
+        function render() {
+            ctx.clearRect(0, 0, cv.width, cv.height);
+            const cx = cv.width / 2, cy = cv.height / 2;
+
+            // Graella
+            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
+            for (let x = cx % scale; x < cv.width; x += scale) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, cv.height); ctx.stroke(); }
+            for (let y = cy % scale; y < cv.height; y += scale) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cv.width, y); ctx.stroke(); }
+
+            // Eixos
+            ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(cv.width, cy); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, cv.height); ctx.stroke();
+
+            if (mode === 'vectors') {
+                const s = { x: u.x + v.x, y: u.y + v.y };
+                // Paral·lelogram
+                ctx.strokeStyle = 'rgba(167, 139, 250, 0.3)'; ctx.setLineDash([4, 4]);
+                const cu = toCanvas(u), cvPt = toCanvas(v), cs = toCanvas(s);
+                ctx.beginPath(); ctx.moveTo(cu.x, cu.y); ctx.lineTo(cs.x, cs.y); ctx.lineTo(cvPt.x, cvPt.y); ctx.stroke();
+                ctx.setLineDash([]);
+
+                drawArrow({x:0,y:0}, s, '#a78bfa', [5, 3]);
+                drawArrow({x:0,y:0}, u, '#38bdf8');
+                drawArrow({x:0,y:0}, v, '#f472b6');
+
+                // Punts arrossegables
+                [ {p: cu, c: '#38bdf8'}, {p: cvPt, c: '#f472b6'} ].forEach(item => {
+                    ctx.fillStyle = item.c; ctx.beginPath(); ctx.arc(item.p.x, item.p.y, 7, 0, Math.PI*2); ctx.fill();
+                    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+                });
+
+                const dot = u.x*v.x + u.y*v.y;
+                const mu = Math.hypot(u.x, u.y), mv = Math.hypot(v.x, v.y);
+                const ang = (mu > 0 && mv > 0) ? (Math.acos(Math.max(-1, Math.min(1, dot/(mu*mv)))) * 180 / Math.PI).toFixed(1) + '°' : '-';
+                document.getElementById('mUV').textContent = `(${u.x}, ${u.y}) / (${v.x}, ${v.y})`;
+                document.getElementById('mSuma').textContent = `(${s.x}, ${s.y})`;
+                document.getElementById('mDot').textContent = dot.toFixed(2);
+                document.getElementById('mAng').textContent = ang;
+            } else {
+                const ux = pB.x - pA.x, uy = pB.y - pA.y;
+                document.getElementById('mPA').textContent = `(${pA.x}, ${pA.y})`;
+                document.getElementById('mPB').textContent = `(${pB.x}, ${pB.y})`;
+                document.getElementById('mDir').textContent = `(${ux}, ${uy})`;
+
+                if (Math.abs(ux) > 1e-6) {
+                    const m = uy / ux;
+                    const n = pA.y - m * pA.x;
+                    document.getElementById('mPend').textContent = m.toFixed(2);
+                    const c1 = toCanvas({ x: -20, y: m * (-20) + n });
+                    const c2 = toCanvas({ x: 20, y: m * 20 + n });
+                    ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.moveTo(c1.x, c1.y); ctx.lineTo(c2.x, c2.y); ctx.stroke();
+
+                    document.getElementById('eq1').textContent = `(x,y) = (${pA.x},${pA.y}) + λ(${ux},${uy})`;
+                    document.getElementById('eq2').textContent = `x = ${pA.x} + ${ux}λ ; y = ${pA.y} + ${uy}λ`;
+                    document.getElementById('eq3').textContent = `(x - ${pA.x})/${ux} = (y - ${pA.y})/${uy}`;
+                    document.getElementById('eq4').textContent = `${uy}x - ${ux}y + ${(ux*pA.y - uy*pA.x).toFixed(1)} = 0`;
+                    document.getElementById('eq5').textContent = `y - ${pA.y} = ${m.toFixed(2)}(x - ${pA.x})`;
+                    document.getElementById('eq6').textContent = `y = ${m.toFixed(2)}x + ${n.toFixed(2)}`;
+                } else {
+                    document.getElementById('mPend').textContent = '∄ (Vertical)';
+                    const c1 = toCanvas({ x: pA.x, y: -10 }), c2 = toCanvas({ x: pA.x, y: 10 });
+                    ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.moveTo(c1.x, c1.y); ctx.lineTo(c2.x, c2.y); ctx.stroke();
+                    document.getElementById('eq1').textContent = `(x,y) = (${pA.x},${pA.y}) + λ(0,${uy})`;
+                    document.getElementById('eq2').textContent = `x = ${pA.x} ; y = ${pA.y} + ${uy}λ`;
+                    document.getElementById('eq3').textContent = `No definida (u₁ = 0)`;
+                    document.getElementById('eq4').textContent = `x - ${pA.x} = 0`;
+                    document.getElementById('eq5').textContent = `No definida (∄ m)`;
+                    document.getElementById('eq6').textContent = `x = ${pA.x}`;
+                }
+
+                [ {p: toCanvas(pA), l: 'A'}, {p: toCanvas(pB), l: 'B'} ].forEach(item => {
+                    ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(item.p.x, item.p.y, 7.5, 0, Math.PI*2); ctx.fill();
+                    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
+                    ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.fillText(item.l, item.p.x + 10, item.p.y - 8);
+                });
+            }
+        }
+        render();
+    </script>
+    </body>
+    </html>
+    """
+    components.html(html_mates, height=465)
+
+
+# ==============================================================================
+# 5. ESTAT DE NAVEGACIÓ I SINCRONITZACIÓ PER URL (QUERY PARAMS)
 # ==============================================================================
 if "vista" not in st.session_state:
-    st.session_state["vista"] = "inici"  # "inici", "tema", "nou", "editar"
+    st.session_state["vista"] = "inici"
 if "assignatura_sel" not in st.session_state:
     st.session_state["assignatura_sel"] = ASSIGNATURES_BASE[0]
 if "tema_id_sel" not in st.session_state:
     st.session_state["tema_id_sel"] = None
 if "editor_autenticat" not in st.session_state:
     st.session_state["editor_autenticat"] = False
+if "mode_zen" not in st.session_state:
+    st.session_state["mode_zen"] = False
 
 tots_apunts = carregar_apunts()
 
 assignatures_disponibles = sorted(
     set(ASSIGNATURES_BASE) | {a["Assignatura"] for a in tots_apunts if a.get("Assignatura")}
 )
+
+# Llegir paràmetres d'URL en obrir un enllaç compartit
+if "url_inicialitzada" not in st.session_state:
+    st.session_state["url_inicialitzada"] = True
+    qp_assig = st.query_params.get("assignatura")
+    qp_tema = st.query_params.get("tema")
+    if qp_assig and qp_assig in assignatures_disponibles:
+        st.session_state["assignatura_sel"] = qp_assig
+        st.session_state["vista"] = "tema"
+        if qp_tema and qp_tema.isdigit():
+            st.session_state["tema_id_sel"] = int(qp_tema)
 
 
 def obrir_tema(assignatura: str, tema_id: int | None = None):
@@ -555,6 +889,30 @@ def obrir_tema(assignatura: str, tema_id: int | None = None):
     else:
         st.session_state["tema_id_sel"] = None
     st.session_state["vista"] = "tema"
+    st.query_params["assignatura"] = assignatura
+    if st.session_state["tema_id_sel"] is not None:
+        st.query_params["tema"] = str(st.session_state["tema_id_sel"])
+    elif "tema" in st.query_params:
+        del st.query_params["tema"]
+
+
+def anar_a_inici():
+    st.session_state["vista"] = "inici"
+    st.session_state["mode_zen"] = False
+    st.query_params.clear()
+
+
+# CSS dinàmic per al Mode Lectura Zen
+if st.session_state["mode_zen"]:
+    st.markdown(
+        """
+        <style>
+            [data-testid="stSidebar"], .top-brand-bar { display: none !important; }
+            .block-container { max-width: 860px !important; padding-top: 1rem !important; }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 # ==============================================================================
@@ -563,24 +921,24 @@ def obrir_tema(assignatura: str, tema_id: int | None = None):
 with st.sidebar:
     st.markdown("### 📘 Apunts 1r Batxillerat")
     if st.button("🏠 Pantalla d'inici", use_container_width=True):
-        st.session_state["vista"] = "inici"
+        anar_a_inici()
         st.rerun()
 
     st.markdown("---")
     st.markdown("**Assignatures**")
     for assig in assignatures_disponibles:
         n_temes = sum(1 for a in tots_apunts if a["Assignatura"] == assig)
-        actiu = st.session_state["vista"] != "inici" and st.session_state["assignatura_sel"] == assig
+        actiu = st.session_state["vista"] in ("tema", "formulari") and st.session_state["assignatura_sel"] == assig
         label = f"{'▸ ' if actiu else ''}{assig} ({n_temes})"
         if st.button(label, key=f"nav_{assig}", use_container_width=True):
             obrir_tema(assig)
             st.rerun()
 
     st.markdown("---")
-    with st.expander("🔐 Mode Editor (Contrasenya)", expanded=st.session_state["editor_autenticat"]):
+    with st.expander("🔐 Mode Editor", expanded=st.session_state["editor_autenticat"]):
         contrasenya_correcta = st.secrets.get("EDITOR_PASSWORD", "gefrca2026")
         if not st.session_state["editor_autenticat"]:
-            pwd = st.text_input("Contrasenya d'editor", type="password", key="pwd_input")
+            pwd = st.text_input("Contrasenya", type="password", key="pwd_input")
             if st.button("Desbloquejar edició", use_container_width=True):
                 if pwd == contrasenya_correcta:
                     st.session_state["editor_autenticat"] = True
@@ -595,76 +953,91 @@ with st.sidebar:
             if st.button("🔒 Tornar a Mode Lector", use_container_width=True):
                 st.session_state["editor_autenticat"] = False
                 if st.session_state["vista"] in ("nou", "editar"):
-                    st.session_state["vista"] = "inici"
+                    anar_a_inici()
                 st.rerun()
 
 
 # ==============================================================================
-# 7. CERCADOR TRANSVERSAL GLOBAL
+# 7. CAPÇALERA DE MARCA I CERCADOR TRANSVERSAL
 # ==============================================================================
-cerca = st.text_input(
-    "🔍 Cerca transversal a tots els apunts",
-    placeholder="Cerca fórmules, conceptes o temes a totes les assignatures (ex: Ruffini, MRUA, hipèrbaton, vector)...",
-    key="cerca_global",
-)
+if not st.session_state["mode_zen"]:
+    st.markdown(
+        """
+        <div class="top-brand-bar">
+            <div style="display:flex;align-items:center;gap:0.65rem;">
+                <span style="font-size:1.25rem;">📘</span>
+                <span class="brand-title" style="font-weight:800;font-size:1.05rem;">Apunts 1r de Batxillerat</span>
+            </div>
+            <span class="brand-badge">EDICIÓ 2026</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
-if cerca.strip():
-    q_norm = normalitzar_text(cerca.strip())
-    resultats = []
-    for ap in tots_apunts:
-        t_norm = normalitzar_text(ap.get("Tema", ""))
-        a_norm = normalitzar_text(ap.get("Assignatura", ""))
-        c_orig = ap.get("Contingut", "")
-        c_norm = normalitzar_text(c_orig)
+    cerca = st.text_input(
+        "🔍 Cerca transversal",
+        placeholder="Cerca fórmules, conceptes o temes a totes les assignatures (ex: Ruffini, MRUA, hipèrbaton, vector)...",
+        key="cerca_global",
+        label_visibility="collapsed",
+    )
 
-        if q_norm in t_norm or q_norm in a_norm or q_norm in c_norm:
-            idx = c_norm.find(q_norm)
-            if idx != -1:
-                inici = max(0, idx - 75)
-                fi = min(len(c_orig), idx + len(cerca.strip()) + 95)
-                fragment = re.sub(r"[#>*`$|]", " ", c_orig[inici:fi]).strip()
-                fragment = f"...{fragment}..."
-            else:
-                fragment = "Coincidència al títol del tema o assignatura."
-            resultats.append((ap, fragment))
+    if cerca.strip():
+        q_norm = normalitzar_text(cerca.strip())
+        resultats = []
+        for ap in tots_apunts:
+            t_norm = normalitzar_text(ap.get("Tema", ""))
+            a_norm = normalitzar_text(ap.get("Assignatura", ""))
+            c_orig = ap.get("Contingut", "")
+            c_norm = normalitzar_text(c_orig)
 
-    st.markdown(f"#### Resultats de la cerca per «{cerca.strip()}» ({len(resultats)})")
-    if not resultats:
-        st.info("No s'ha trobat cap coincidència als apunts.")
-    else:
-        for ap, frag in resultats:
-            estil = get_estil(ap["Assignatura"])
-            col_txt, col_btn = st.columns([5, 1])
-            with col_txt:
-                st.markdown(
-                    f"""
-                    <div class="search-hit" style="border-left-color:{estil['color']};">
-                        <div style="font-size:0.82rem;font-weight:700;color:{estil['color']};">
-                            {estil['svg']} &nbsp;{ap['Assignatura']}
+            if q_norm in t_norm or q_norm in a_norm or q_norm in c_norm:
+                idx = c_norm.find(q_norm)
+                if idx != -1:
+                    inici = max(0, idx - 75)
+                    fi = min(len(c_orig), idx + len(cerca.strip()) + 95)
+                    fragment = re.sub(r"[#>*`$|]", " ", c_orig[inici:fi]).strip()
+                    fragment = f"...{fragment}..."
+                else:
+                    fragment = "Coincidència al títol del tema o assignatura."
+                resultats.append((ap, fragment))
+
+        st.markdown(f"#### Resultats de la cerca per «{cerca.strip()}» ({len(resultats)})")
+        if not resultats:
+            st.info("No s'ha trobat cap coincidència als apunts.")
+        else:
+            for ap, frag in resultats:
+                estil = get_estil(ap["Assignatura"])
+                col_txt, col_btn = st.columns([5, 1])
+                with col_txt:
+                    st.markdown(
+                        f"""
+                        <div class="search-hit" style="border-left-color:{estil['color']};">
+                            <div style="font-size:0.82rem;font-weight:700;color:{estil['color']};">
+                                {estil['svg']} &nbsp;{ap['Assignatura']}
+                            </div>
+                            <div style="font-weight:700;font-size:1.02rem;margin:0.15rem 0;">{ap['Tema']}</div>
+                            <div style="font-size:0.88rem;opacity:0.82;">{frag}</div>
                         </div>
-                        <div style="font-weight:700;font-size:1.02rem;margin:0.15rem 0;">{ap['Tema']}</div>
-                        <div style="font-size:0.88rem;opacity:0.82;">{frag}</div>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
-            with col_btn:
-                st.write("")
-                if st.button("Obrir →", key=f"srch_{ap['id']}", use_container_width=True):
-                    obrir_tema(ap["Assignatura"], ap["id"])
-                    st.rerun()
-    st.markdown("---")
+                        """,
+                        unsafe_allow_html=True,
+                    )
+                with col_btn:
+                    st.write("")
+                    if st.button("Obrir →", key=f"srch_{ap['id']}", use_container_width=True):
+                        obrir_tema(ap["Assignatura"], ap["id"])
+                        st.rerun()
+        st.markdown("---")
 
 
 # ==============================================================================
-# 8. VISTES PRINCIPALS: INICI / LECTURA DE TEMA / CREAR / EDITAR
+# 8. VISTES PRINCIPALS: INICI / FORMULARI / CREAR / EDITAR / LECTURA DE TEMA
 # ==============================================================================
 # ------------------------------------------------------------------------------
 # VISTA A: PANTALLA D'INICI
 # ------------------------------------------------------------------------------
 if st.session_state["vista"] == "inici":
-    st.markdown("## 📚 Apunts de 1r de Batxillerat")
-    st.caption("Selecciona una assignatura per accedir als esquemes, fórmules i resums.")
+    st.markdown("## Biblioteca d'assignatures")
+    st.caption("Selecciona una matèria per consultar els esquemes, fórmules i laboratoris interactius.")
 
     cols = st.columns(3)
     for i, assig in enumerate(assignatures_disponibles):
@@ -697,19 +1070,61 @@ if st.session_state["vista"] == "inici":
                 st.rerun()
 
 # ------------------------------------------------------------------------------
-# VISTA B: CREAR NOU APUNT (NOMÉS MODE EDITOR)
+# VISTA B: FULL DE FÓRMULES DE L'ASSIGNATURA (1 CLIC)
+# ------------------------------------------------------------------------------
+elif st.session_state["vista"] == "formulari":
+    assig_actual = st.session_state["assignatura_sel"]
+    estil = get_estil(assig_actual)
+    temes_assig = [a for a in tots_apunts if a["Assignatura"] == assig_actual]
+
+    c_back, c_pr = st.columns([4, 1])
+    with c_back:
+        if st.button("← Tornar als temes de " + assig_actual):
+            obrir_tema(assig_actual, st.session_state["tema_id_sel"])
+            st.rerun()
+    with c_pr:
+        if st.button("🖨️ Imprimir / PDF", use_container_width=True):
+            components.html("<script>window.parent.print();</script>", height=0)
+
+    st.markdown(
+        f"""
+        <div class="topic-header-card" style="border-left: 5px solid {estil['color']};">
+            <div style="font-size:0.88rem;font-weight:700;color:{estil['color']};">
+                {estil['svg']} &nbsp;{assig_actual} · Resum de consulta ràpida
+            </div>
+            <h2 style="margin:0.15rem 0 0 0;">📑 Full de fórmules de {assig_actual}</h2>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    hi_ha_formules = False
+    for t in temes_assig:
+        formules = extreure_formules_tema(t.get("Contingut", ""))
+        if formules:
+            hi_ha_formules = True
+            st.markdown(f"### {t['Tema']}")
+            cols_f = st.columns(2)
+            for idx_f, form in enumerate(formules):
+                with cols_f[idx_f % 2]:
+                    st.markdown(form)
+            st.markdown("---")
+
+    if not hi_ha_formules:
+        st.info("Aquesta assignatura no conté fórmules matemàtiques en bloc.")
+
+# ------------------------------------------------------------------------------
+# VISTA C: CREAR NOU APUNT AMB PREVISUALITZACIÓ EN VIU (MODE EDITOR)
 # ------------------------------------------------------------------------------
 elif st.session_state["vista"] == "nou" and st.session_state["editor_autenticat"]:
     st.markdown("## ➕ Afegir nou tema")
-    with st.form("form_nou_apunt"):
+    col_ed, col_prev = st.columns(2)
+    with col_ed:
         assig_nou = st.selectbox("Assignatura", assignatures_disponibles)
         tema_nou = st.text_input("Títol del tema (ex: 3. Dinàmica i lleis de Newton)")
-        contingut_nou = st.text_area("Contingut en Markdown i LaTeX", height=360)
-        c1, c2 = st.columns(2)
-        desar = c1.form_submit_button("Desar apunt", use_container_width=True)
-        cancel = c2.form_submit_button("Cancel·lar", use_container_width=True)
-
-        if desar:
+        contingut_nou = st.text_area("Contingut en Markdown i LaTeX", height=420)
+        b1, b2 = st.columns(2)
+        if b1.button("💾 Desar apunt", use_container_width=True, type="primary"):
             if not tema_nou.strip() or not contingut_nou.strip():
                 st.error("Cal omplir el títol i el contingut.")
             else:
@@ -727,37 +1142,39 @@ elif st.session_state["vista"] == "nou" and st.session_state["editor_autenticat"
                 )
                 carregar_apunts.clear()
                 nou_id = res.data[0]["id"] if res.data else None
-                st.session_state["assignatura_sel"] = assig_nou
-                st.session_state["tema_id_sel"] = nou_id
-                st.session_state["vista"] = "tema"
+                obrir_tema(assig_nou, nou_id)
                 st.rerun()
-        elif cancel:
-            st.session_state["vista"] = "inici"
+        if b2.button("Cancel·lar", use_container_width=True):
+            anar_a_inici()
             st.rerun()
 
+    with col_prev:
+        st.markdown("**Previsualització en temps real**")
+        with st.container(border=True):
+            st.markdown(f"### {tema_nou or 'Títol del tema'}")
+            st.markdown(contingut_nou or "*Escriu a l'esquerra per veure el resultat renderitzat...*", unsafe_allow_html=True)
+
 # ------------------------------------------------------------------------------
-# VISTA C: EDITAR APUNT EXISTENT (NOMÉS MODE EDITOR)
+# VISTA D: EDITAR APUNT EXISTENT AMB PREVISUALITZACIÓ EN VIU (MODE EDITOR)
 # ------------------------------------------------------------------------------
 elif st.session_state["vista"] == "editar" and st.session_state["editor_autenticat"]:
     apunt_actual = next((a for a in tots_apunts if a["id"] == st.session_state["tema_id_sel"]), None)
     if not apunt_actual:
-        st.session_state["vista"] = "inici"
+        anar_a_inici()
         st.rerun()
 
     st.markdown(f"## ✏️ Editant: {apunt_actual['Tema']}")
-    with st.form("form_editar_apunt"):
+    col_ed, col_prev = st.columns(2)
+    with col_ed:
         assig_ed = st.selectbox(
             "Assignatura",
             assignatures_disponibles,
             index=assignatures_disponibles.index(apunt_actual["Assignatura"]),
         )
         tema_ed = st.text_input("Títol del tema", value=apunt_actual["Tema"])
-        contingut_ed = st.text_area("Contingut en Markdown i LaTeX", value=apunt_actual["Contingut"], height=400)
-        c1, c2 = st.columns(2)
-        desar = c1.form_submit_button("Desar canvis", use_container_width=True)
-        cancel = c2.form_submit_button("Cancel·lar", use_container_width=True)
-
-        if desar:
+        contingut_ed = st.text_area("Contingut en Markdown i LaTeX", value=apunt_actual["Contingut"], height=440)
+        b1, b2 = st.columns(2)
+        if b1.button("💾 Desar canvis", use_container_width=True, type="primary"):
             supabase.table(TAULA).update(
                 {
                     "Assignatura": assig_ed,
@@ -767,15 +1184,20 @@ elif st.session_state["vista"] == "editar" and st.session_state["editor_autentic
                 }
             ).eq("id", apunt_actual["id"]).execute()
             carregar_apunts.clear()
-            st.session_state["assignatura_sel"] = assig_ed
-            st.session_state["vista"] = "tema"
+            obrir_tema(assig_ed, apunt_actual["id"])
             st.rerun()
-        elif cancel:
-            st.session_state["vista"] = "tema"
+        if b2.button("Cancel·lar", use_container_width=True):
+            obrir_tema(apunt_actual["Assignatura"], apunt_actual["id"])
             st.rerun()
 
+    with col_prev:
+        st.markdown("**Previsualització en temps real**")
+        with st.container(border=True):
+            st.markdown(f"### {tema_ed}")
+            st.markdown(contingut_ed, unsafe_allow_html=True)
+
 # ------------------------------------------------------------------------------
-# VISTA D: LECTURA D'ASSIGNATURA I TEMA
+# VISTA E: LECTURA D'ASSIGNATURA I TEMA
 # ------------------------------------------------------------------------------
 else:
     assig_actual = st.session_state["assignatura_sel"]
@@ -786,7 +1208,7 @@ else:
         st.markdown(f"## {estil['svg']} &nbsp;{assig_actual}", unsafe_allow_html=True)
         st.info("Encara no hi ha apunts publicats per a aquesta assignatura.")
         if st.button("← Tornar a l'inici"):
-            st.session_state["vista"] = "inici"
+            anar_a_inici()
             st.rerun()
     else:
         ids_temes = [t["id"] for t in temes_assig]
@@ -796,8 +1218,12 @@ else:
         idx_actual = ids_temes.index(st.session_state["tema_id_sel"])
         apunt = temes_assig[idx_actual]
 
-        # Selector superior de tema + Botó d'impressió / PDF
-        col_sel, col_print = st.columns([4, 1])
+        # Sincronitzar URL
+        st.query_params["assignatura"] = assig_actual
+        st.query_params["tema"] = str(apunt["id"])
+
+        # Barra superior d'eines del tema
+        col_sel, col_form, col_zen, col_print = st.columns([3.2, 1.3, 1.1, 1.1])
         with col_sel:
             opcions = {t["id"]: t["Tema"] for t in temes_assig}
             nou_id = st.selectbox(
@@ -808,11 +1234,23 @@ else:
                 label_visibility="collapsed",
             )
             if nou_id != apunt["id"]:
-                st.session_state["tema_id_sel"] = nou_id
+                obrir_tema(assig_actual, nou_id)
+                st.rerun()
+
+        with col_form:
+            if assig_actual in ("Física", "Matemàtiques", "Química"):
+                if st.button("📑 Fórmules", use_container_width=True, help="Full resum amb totes les fórmules de l'assignatura"):
+                    st.session_state["vista"] = "formulari"
+                    st.rerun()
+
+        with col_zen:
+            zen_label = "✖ Sortir Zen" if st.session_state["mode_zen"] else "🧘 Lectura Zen"
+            if st.button(zen_label, use_container_width=True):
+                st.session_state["mode_zen"] = not st.session_state["mode_zen"]
                 st.rerun()
 
         with col_print:
-            if st.button("🖨️ Imprimir / PDF", use_container_width=True, help="Obre el diàleg d'impressió neta per desar en PDF"):
+            if st.button("🖨️ PDF", use_container_width=True, help="Impressió neta per desar en PDF"):
                 components.html("<script>window.parent.print();</script>", height=0)
 
         # Capçalera visual del tema
@@ -823,14 +1261,14 @@ else:
                 <div style="font-size:0.9rem;font-weight:700;color:{estil['color']};margin-bottom:0.2rem;">
                     {estil['svg']} &nbsp;{assig_actual} · Tema {idx_actual + 1} de {len(temes_assig)}
                 </div>
-                <h2 style="margin:0.1rem 0 0.35rem 0;">{apunt['Tema']}</h2>
+                <h2 class="topic-main-title" style="margin:0.1rem 0 0.35rem 0;">{apunt['Tema']}</h2>
                 <div style="font-size:0.85rem;opacity:0.75;">✏️ {autor_txt}</div>
             </div>
             """,
             unsafe_allow_html=True,
         )
 
-        # Botons d'edició (només visibles si Mode Editor està desbloquejat)
+        # Botons d'edició (només visibles en Mode Editor)
         if st.session_state["editor_autenticat"]:
             b1, b2, _ = st.columns([1, 1, 3])
             if b1.button("✏️ Editar", use_container_width=True):
@@ -842,7 +1280,7 @@ else:
                 st.session_state["tema_id_sel"] = None
                 st.rerun()
 
-        # Índex intern automàtic amb botons/xips ben ressaltats
+        # Índex intern automàtic amb botons ressaltats
         contingut_render, seccions = preparar_contingut_amb_index(apunt.get("Contingut", ""))
 
         if len(seccions) >= 2:
@@ -881,13 +1319,13 @@ else:
                 unsafe_allow_html=True,
             )
 
-        # Visualitzador interactiu (Física: temes 2 o 3; Matemàtiques: vectors/geometria)
+        # Laboratori interactiu a 60 FPS (Física: temes 2 o 3; Matemàtiques: vectors/geometria)
         if mostrar_visualitzador_en_tema(assig_actual, apunt["Tema"], idx_actual):
-            with st.expander("📐 Visualitzador interactiu", expanded=False):
+            with st.expander("📐 Laboratori interactiu (60 FPS)", expanded=False):
                 if assig_actual == "Física":
-                    render_visualitzador_fisica()
+                    render_laboratori_fisica_60fps()
                 else:
-                    render_visualitzador_mates()
+                    render_laboratori_mates_60fps()
 
         # Contingut principal de l'apunt
         st.markdown(contingut_render, unsafe_allow_html=True)
@@ -899,17 +1337,17 @@ else:
             if idx_actual > 0:
                 prev_t = temes_assig[idx_actual - 1]
                 if st.button(f"← {prev_t['Tema']}", use_container_width=True):
-                    st.session_state["tema_id_sel"] = prev_t["id"]
+                    obrir_tema(assig_actual, prev_t["id"])
                     st.rerun()
         with nav2:
             if st.button("🏠 Inici", use_container_width=True):
-                st.session_state["vista"] = "inici"
+                anar_a_inici()
                 st.rerun()
         with nav3:
             if idx_actual < len(temes_assig) - 1:
                 next_t = temes_assig[idx_actual + 1]
                 if st.button(f"{next_t['Tema']} →", use_container_width=True):
-                    st.session_state["tema_id_sel"] = next_t["id"]
+                    obrir_tema(assig_actual, next_t["id"])
                     st.rerun()
 
 # ==============================================================================
