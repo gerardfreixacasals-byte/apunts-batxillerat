@@ -4,6 +4,14 @@ import streamlit as st
 import streamlit.components.v1 as components
 from supabase import create_client
 
+try:
+    from google import genai
+    from google.genai import types
+
+    GENAI_DISPONIBLE = True
+except ImportError:
+    GENAI_DISPONIBLE = False
+
 # ==============================================================================
 # 1. CONFIGURACIÓ DE PÀGINA I CONNEXIÓ SUPABASE
 # ==============================================================================
@@ -37,25 +45,9 @@ ASSIGNATURES_BASE = [
 ]
 
 ESTILS_ASSIGNATURES = {
-    "Català": {
-        "color": "#D9381E",
-        "svg": """<svg width="24" height="16" viewBox="0 0 24 16" style="border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.18);vertical-align:middle;">
-            <rect width="24" height="16" fill="#FCDD09"/>
-            <rect y="1.78" width="24" height="1.78" fill="#DA121A"/>
-            <rect y="5.33" width="24" height="1.78" fill="#DA121A"/>
-            <rect y="8.89" width="24" height="1.78" fill="#DA121A"/>
-            <rect y="12.44" width="24" height="1.78" fill="#DA121A"/>
-        </svg>""",
-    },
-    "Castellà": {
-        "color": "#C60B1E",
-        "svg": """<svg width="24" height="16" viewBox="0 0 24 16" style="border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.18);vertical-align:middle;">
-            <rect width="24" height="16" fill="#AA151B"/>
-            <rect y="4" width="24" height="8" fill="#F1BF00"/>
-        </svg>""",
-    },
     "Anglès": {
-        "color": "#1D4ED8",
+        "color": "#7C3AED",  # Lila
+        "btn_text": "#FFFFFF",
         "svg": """<svg width="24" height="16" viewBox="0 0 60 40" style="border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.18);vertical-align:middle;">
             <rect width="60" height="40" fill="#012169"/>
             <path d="M0,0 L60,40 M60,0 L0,40" stroke="#FFF" stroke-width="8"/>
@@ -64,39 +56,63 @@ ESTILS_ASSIGNATURES = {
             <path d="M30,0 V40 M0,20 H60" stroke="#C8102E" stroke-width="8"/>
         </svg>""",
     },
+    "Castellà": {
+        "color": "#EA580C",  # Taronja
+        "btn_text": "#FFFFFF",
+        "svg": """<svg width="24" height="16" viewBox="0 0 24 16" style="border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.18);vertical-align:middle;">
+            <rect width="24" height="16" fill="#AA151B"/>
+            <rect y="4" width="24" height="8" fill="#F1BF00"/>
+        </svg>""",
+    },
+    "Català": {
+        "color": "#DC2626",  # Vermell
+        "btn_text": "#FFFFFF",
+        "svg": """<svg width="24" height="16" viewBox="0 0 24 16" style="border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.18);vertical-align:middle;">
+            <rect width="24" height="16" fill="#FCDD09"/>
+            <rect y="1.78" width="24" height="1.78" fill="#DA121A"/>
+            <rect y="5.33" width="24" height="1.78" fill="#DA121A"/>
+            <rect y="8.89" width="24" height="1.78" fill="#DA121A"/>
+            <rect y="12.44" width="24" height="1.78" fill="#DA121A"/>
+        </svg>""",
+    },
+    "Filosofia": {
+        "color": "#94A3B8",  # Gris clar
+        "btn_text": "#0F172A",
+        "svg": """<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;">
+            <path d="M12 2a7 7 0 0 1 4 12.7V17H8v-2.3A7 7 0 0 1 12 2z"/>
+            <path d="M9 21h6"/>
+        </svg>""",
+    },
     "Física": {
-        "color": "#0284C7",
-        "svg": """<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0284C7" stroke-width="2" style="vertical-align:middle;">
-            <circle cx="12" cy="12" r="2.2" fill="#0284C7"/>
+        "color": "#CA8A04",  # Groc
+        "btn_text": "#FFFFFF",
+        "svg": """<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#CA8A04" stroke-width="2" style="vertical-align:middle;">
+            <circle cx="12" cy="12" r="2.2" fill="#CA8A04"/>
             <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(30 12 12)"/>
             <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-30 12 12)"/>
             <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(90 12 12)"/>
         </svg>""",
     },
     "Matemàtiques": {
-        "color": "#7C3AED",
-        "svg": """<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2.2" stroke-linecap="round" style="vertical-align:middle;">
+        "color": "#16A34A",  # Verd
+        "btn_text": "#FFFFFF",
+        "svg": """<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.2" stroke-linecap="round" style="vertical-align:middle;">
             <path d="M4 7h16M9 7v11c0 1-1 2-2 2M15 7v9c0 2 1 3 3 3"/>
         </svg>""",
     },
     "Química": {
-        "color": "#059669",
-        "svg": """<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;">
+        "color": "#2563EB",  # Blau
+        "btn_text": "#FFFFFF",
+        "svg": """<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;">
             <path d="M9 3h6M10 3v5l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/>
             <path d="M7.5 14h9"/>
-        </svg>""",
-    },
-    "Filosofia": {
-        "color": "#D97706",
-        "svg": """<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;">
-            <path d="M12 2a7 7 0 0 1 4 12.7V17H8v-2.3A7 7 0 0 1 12 2z"/>
-            <path d="M9 21h6"/>
         </svg>""",
     },
 }
 
 DEFAULT_ESTIL = {
     "color": "#475569",
+    "btn_text": "#FFFFFF",
     "svg": """<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" style="vertical-align:middle;">
         <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
         <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
@@ -108,8 +124,15 @@ def get_estil(assignatura: str) -> dict:
     return ESTILS_ASSIGNATURES.get(assignatura, DEFAULT_ESTIL)
 
 
+def get_secret(clau: str, defecte: str = "") -> str:
+    try:
+        return str(st.secrets.get(clau, defecte))
+    except Exception:
+        return defecte
+
+
 # ==============================================================================
-# 2. SISTEMA DE DISSENY SAAS (TIPOGRAFIES, NETEJA STREAMLIT I @media print)
+# 2. SISTEMA DE DISSENY SAAS (TIPOGRAFIES, PANELL STICKY IA I @media print)
 # ==============================================================================
 st.markdown(
     """
@@ -137,7 +160,23 @@ st.markdown(
     .block-container {
         padding-top: 1.4rem;
         padding-bottom: 3rem;
-        max-width: 1140px;
+        max-width: 1320px;
+    }
+
+    /* Panell fix (sticky) a la dreta per al Tutor IA */
+    div[data-testid="stColumn"]:has(.tutor-sticky-anchor) {
+        position: sticky !important;
+        top: 1.25rem !important;
+        align-self: flex-start !important;
+        height: fit-content !important;
+        z-index: 10;
+    }
+    .tutor-header {
+        border-radius: 12px;
+        padding: 0.75rem 0.95rem;
+        margin-bottom: 0.65rem;
+        background: var(--secondary-background-color);
+        border: 1px solid rgba(148, 163, 184, 0.28);
     }
 
     /* Capçalera superior de marca */
@@ -157,9 +196,9 @@ st.markdown(
         font-weight: 600;
         padding: 0.22rem 0.65rem;
         border-radius: 999px;
-        background: rgba(2, 132, 199, 0.12);
-        color: #0284C7;
-        border: 1px solid rgba(2, 132, 199, 0.28);
+        background: rgba(37, 99, 235, 0.12);
+        color: #2563EB;
+        border: 1px solid rgba(37, 99, 235, 0.28);
     }
 
     /* Ruta de navegació (Breadcrumb) */
@@ -233,8 +272,8 @@ st.markdown(
 
     /* Blocs de cita estil definició/nota */
     blockquote {
-        border-left: 4px solid #0284C7 !important;
-        background: rgba(2, 132, 199, 0.06);
+        border-left: 4px solid #2563EB !important;
+        background: rgba(37, 99, 235, 0.06);
         padding: 0.75rem 1rem !important;
         border-radius: 0 10px 10px 0;
         margin: 0.9rem 0 !important;
@@ -271,7 +310,7 @@ st.markdown(
 
     /* Resultats de cerca */
     .search-hit {
-        border-left: 4px solid #0284C7;
+        border-left: 4px solid #2563EB;
         padding: 0.8rem 1.05rem;
         margin-bottom: 0.65rem;
         border-radius: 0 12px 12px 0;
@@ -297,6 +336,7 @@ st.markdown(
     @media print {
         [data-testid="stSidebar"],
         header[data-testid="stHeader"],
+        div[data-testid="stColumn"]:has(.tutor-sticky-anchor),
         .top-brand-bar,
         .breadcrumb-pill,
         .stButton,
@@ -392,7 +432,139 @@ def extreure_formules_tema(contingut: str) -> list[str]:
 
 
 # ==============================================================================
-# 4. LABORATORIS INTERACTIUS A 60 FPS (HTML5 CANVAS + JAVASCRIPT)
+# 4. TUTOR IA CONTEXTUAL (GEMINI API)
+# ==============================================================================
+def consultar_tutor_ia(assignatura: str, tema: str, contingut: str, historial: list[dict]) -> str:
+    api_key = get_secret("GEMINI_API_KEY", "").strip()
+    if not GENAI_DISPONIBLE:
+        return "⚠️ Falta instal·lar `google-genai` al fitxer `requirements.txt` de GitHub."
+    if not api_key:
+        return "⚠️ Falta configurar `GEMINI_API_KEY` als **Secrets** de Streamlit Cloud."
+
+    instruccio_sistema = (
+        f"Ets un tutor expert de 1r de Batxillerat per a l'assignatura de {assignatura}. "
+        f"L'alumne està estudiant ara mateix el tema: «{tema}».\n\n"
+        "Regles:\n"
+        "- Basa les teves respostes prioritàriament en els apunts del tema que tens a continuació.\n"
+        "- Respon en l'idioma en què et pregunti l'alumne (per defecte en català, o en castellà/anglès si correspon a l'assignatura).\n"
+        "- Sigues clar, directe, pedagògic i rigorós. Fes servir Markdown i LaTeX ($...$ / $$...$$) per a fórmules.\n"
+        "- Si et demanen un exercici, planteja'l amb rigor i ofereix la solució explicada pas a pas.\n\n"
+        f"--- APUNTS DEL TEMA ACTUAL ---\n{contingut[:18000]}"
+    )
+
+    client = genai.Client(api_key=api_key)
+    missatges_api = [
+        types.Content(
+            role="user" if m["role"] == "user" else "model",
+            parts=[types.Part.from_text(text=m["text"])],
+        )
+        for m in historial[-8:]
+    ]
+
+    ultim_error = ""
+    for model_id in ("gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-flash-lite"):
+        try:
+            resp = client.models.generate_content(
+                model=model_id,
+                contents=missatges_api,
+                config=types.GenerateContentConfig(
+                    system_instruction=instruccio_sistema,
+                    temperature=0.4,
+                ),
+            )
+            if resp and resp.text:
+                return resp.text.strip()
+        except Exception as e:
+            ultim_error = str(e)
+            continue
+
+    return f"⚠️ No s'ha pogut obtenir resposta de la IA en aquest moment ({ultim_error[:140]})."
+
+
+def render_panell_tutor_ia(apunt: dict, assignatura: str, estil: dict):
+    tema_id = apunt["id"]
+    if "xat_historial" not in st.session_state:
+        st.session_state["xat_historial"] = {}
+    if tema_id not in st.session_state["xat_historial"]:
+        st.session_state["xat_historial"][tema_id] = []
+
+    historial = st.session_state["xat_historial"][tema_id]
+
+    # Àncora CSS perquè tota aquesta columna sigui sticky
+    st.markdown('<div class="tutor-sticky-anchor"></div>', unsafe_allow_html=True)
+
+    # Capçalera del panell
+    st.markdown(
+        f"""
+        <div class="tutor-header" style="border-top: 4px solid {estil['color']};">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-weight:800;font-size:0.98rem;">🤖 Tutor IA del tema</span>
+                <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:{estil['color']}22;color:{estil['color']};">
+                    {assignatura}
+                </span>
+            </div>
+            <div style="font-size:0.78rem;opacity:0.78;margin-top:0.2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                {apunt['Tema']}
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    api_configurada = GENAI_DISPONIBLE and bool(get_secret("GEMINI_API_KEY", "").strip())
+
+    # Botons d'acció ràpida
+    q1, q2, q3 = st.columns([2, 2, 0.9])
+    pregunta_rapida = None
+    if q1.button("📝 Resum", key=f"q_resum_{tema_id}", use_container_width=True, disabled=not api_configurada):
+        pregunta_rapida = "Fes-me un resum esquema amb els 5 punts més importants d'aquest tema per repassar abans de l'examen."
+    if q2.button("✏️ Exercici", key=f"q_ex_{tema_id}", use_container_width=True, disabled=not api_configurada):
+        pregunta_rapida = "Posa'm un exercici pràctic d'aquest tema de nivell de 1r de Batxillerat i resol-lo pas a pas."
+    if q3.button("🗑️", key=f"q_clr_{tema_id}", use_container_width=True, help="Netejar conversa"):
+        st.session_state["xat_historial"][tema_id] = []
+        st.rerun()
+
+    # Contenidor amb scroll intern per als missatges
+    with st.container(height=410, border=True):
+        if not api_configurada:
+            st.info(
+                "Per activar el Tutor IA:\n"
+                "1. Afegeix `google-genai` a `requirements.txt`.\n"
+                "2. Desa `GEMINI_API_KEY` als **Secrets** de Streamlit Cloud."
+            )
+        elif not historial:
+            st.caption(
+                "Pregunta qualsevol dubte sobre aquest apartat: explicacions més senzilles, exemples resolts o definicions."
+            )
+        else:
+            for msg in historial:
+                avatar = "🧑‍🎓" if msg["role"] == "user" else "🤖"
+                with st.chat_message("user" if msg["role"] == "user" else "assistant", avatar=avatar):
+                    st.markdown(msg["text"])
+
+    # Formulari d'entrada (es manté dins del panell sticky)
+    with st.form(key=f"form_tutor_{tema_id}", clear_on_submit=True):
+        c_in, c_send = st.columns([4, 1.3])
+        pregunta_usuari = c_in.text_input(
+            "Dubte",
+            placeholder="Escriu el teu dubte...",
+            label_visibility="collapsed",
+            disabled=not api_configurada,
+        )
+        enviat = c_send.form_submit_button("Enviar", use_container_width=True, disabled=not api_configurada)
+
+    nova_pregunta = pregunta_rapida or (pregunta_usuari.strip() if enviat and pregunta_usuari.strip() else None)
+
+    if nova_pregunta:
+        historial.append({"role": "user", "text": nova_pregunta})
+        with st.spinner("Pensant resposta..."):
+            resposta = consultar_tutor_ia(assignatura, apunt["Tema"], apunt.get("Contingut", ""), historial)
+        historial.append({"role": "model", "text": resposta})
+        st.rerun()
+
+
+# ==============================================================================
+# 5. LABORATORIS INTERACTIUS A 60 FPS (HTML5 CANVAS + JAVASCRIPT)
 # ==============================================================================
 def render_laboratori_fisica_60fps():
     html_fisica = r"""
@@ -408,12 +580,12 @@ def render_laboratori_fisica_60fps():
             background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
             padding: 7px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px;
         }
-        .tab-btn.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
+        .tab-btn.active { background: #ca8a04; color: #fff; border-color: #facc15; }
         .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 10px; }
         .ctrl { background: #1e293b; padding: 8px 11px; border-radius: 8px; border: 1px solid #334155; }
         .ctrl label { display: flex; justify-content: space-between; font-size: 12px; color: #94a3b8; margin-bottom: 4px; }
-        .ctrl label span { color: #38bdf8; font-weight: 700; }
-        input[type=range] { width: 100%; accent-color: #38bdf8; cursor: pointer; }
+        .ctrl label span { color: #facc15; font-weight: 700; }
+        input[type=range] { width: 100%; accent-color: #eab308; cursor: pointer; }
         .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
         .metric { background: #1e293b; padding: 7px 10px; border-radius: 8px; text-align: center; border: 1px solid #334155; }
         .metric .k { font-size: 11px; color: #94a3b8; }
@@ -421,7 +593,7 @@ def render_laboratori_fisica_60fps():
         canvas { width: 100%; height: 270px; background: #020617; border-radius: 10px; border: 1px solid #1e293b; display: block; }
         .toolbar { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
         .action-btn {
-            background: #0284c7; color: #fff; border: none; padding: 6px 14px;
+            background: #ca8a04; color: #fff; border: none; padding: 6px 14px;
             border-radius: 7px; font-weight: 600; font-size: 12px; cursor: pointer;
         }
         .action-btn.sec { background: #334155; }
@@ -547,7 +719,7 @@ def render_laboratori_fisica_60fps():
                 ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.6;
                 ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, cv.height - padB); ctx.lineTo(cv.width - padR, cv.height - padB); ctx.stroke();
 
-                ctx.strokeStyle = 'rgba(56, 189, 248, 0.38)'; ctx.lineWidth = 2.5; ctx.setLineDash([5, 4]);
+                ctx.strokeStyle = 'rgba(250, 204, 21, 0.38)'; ctx.lineWidth = 2.5; ctx.setLineDash([5, 4]);
                 ctx.beginPath();
                 for (let i = 0; i <= 80; i++) {
                     const t = (tVol * i) / 80;
@@ -604,7 +776,7 @@ def render_laboratori_fisica_60fps():
                 ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.4;
                 ctx.beginPath(); ctx.moveTo(padL, sy(0)); ctx.lineTo(cv.width - padR, sy(0)); ctx.stroke();
 
-                ctx.strokeStyle = '#34d399'; ctx.lineWidth = 3;
+                ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3;
                 ctx.beginPath();
                 for (let i = 0; i <= 80; i++) {
                     const t = (tMax * i) / 80;
@@ -614,7 +786,7 @@ def render_laboratori_fisica_60fps():
                 ctx.stroke();
 
                 const curX = x0 + v0*animT + 0.5*a*animT*animT;
-                ctx.fillStyle = '#facc15';
+                ctx.fillStyle = '#38bdf8';
                 ctx.beginPath(); ctx.arc(sx(animT), sy(curX), 6.5, 0, Math.PI * 2); ctx.fill();
             }
             requestAnimationFrame(loop);
@@ -641,16 +813,16 @@ def render_laboratori_mates_60fps():
             background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
             padding: 7px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px;
         }
-        .tab-btn.active { background: #7c3aed; color: #fff; border-color: #a78bfa; }
+        .tab-btn.active { background: #16a34a; color: #fff; border-color: #4ade80; }
         .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
         .metric { background: #1e293b; padding: 7px 10px; border-radius: 8px; text-align: center; border: 1px solid #334155; }
         .metric .k { font-size: 11px; color: #94a3b8; }
-        .metric .v { font-size: 13px; font-weight: 700; color: #c4b5fd; margin-top: 2px; }
+        .metric .v { font-size: 13px; font-weight: 700; color: #86efac; margin-top: 2px; }
         canvas { width: 100%; height: 290px; background: #020617; border-radius: 10px; border: 1px solid #1e293b; display: block; cursor: grab; touch-action: none; }
         canvas:active { cursor: grabbing; }
         .eq-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; font-size: 12px; }
         .eq-item { background: #1e293b; padding: 7px 10px; border-radius: 8px; border: 1px solid #334155; font-family: monospace; }
-        .eq-item b { color: #a78bfa; font-family: sans-serif; }
+        .eq-item b { color: #4ade80; font-family: sans-serif; }
     </style>
     </head>
     <body>
@@ -775,12 +947,12 @@ def render_laboratori_mates_60fps():
 
             if (mode === 'vectors') {
                 const s = { x: u.x + v.x, y: u.y + v.y };
-                ctx.strokeStyle = 'rgba(167, 139, 250, 0.3)'; ctx.setLineDash([4, 4]);
+                ctx.strokeStyle = 'rgba(74, 222, 128, 0.3)'; ctx.setLineDash([4, 4]);
                 const cu = toCanvas(u), cvPt = toCanvas(v), cs = toCanvas(s);
                 ctx.beginPath(); ctx.moveTo(cu.x, cu.y); ctx.lineTo(cs.x, cs.y); ctx.lineTo(cvPt.x, cvPt.y); ctx.stroke();
                 ctx.setLineDash([]);
 
-                drawArrow({x:0,y:0}, s, '#a78bfa', [5, 3]);
+                drawArrow({x:0,y:0}, s, '#4ade80', [5, 3]);
                 drawArrow({x:0,y:0}, u, '#38bdf8');
                 drawArrow({x:0,y:0}, v, '#f472b6');
 
@@ -808,7 +980,7 @@ def render_laboratori_mates_60fps():
                     document.getElementById('mPend').textContent = m.toFixed(2);
                     const c1 = toCanvas({ x: -20, y: m * (-20) + n });
                     const c2 = toCanvas({ x: 20, y: m * 20 + n });
-                    ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 3;
+                    ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 3;
                     ctx.beginPath(); ctx.moveTo(c1.x, c1.y); ctx.lineTo(c2.x, c2.y); ctx.stroke();
 
                     document.getElementById('eq1').textContent = `(x,y) = (${pA.x},${pA.y}) + λ(${ux},${uy})`;
@@ -820,7 +992,7 @@ def render_laboratori_mates_60fps():
                 } else {
                     document.getElementById('mPend').textContent = '∄ (Vertical)';
                     const c1 = toCanvas({ x: pA.x, y: -10 }), c2 = toCanvas({ x: pA.x, y: 10 });
-                    ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 3;
+                    ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 3;
                     ctx.beginPath(); ctx.moveTo(c1.x, c1.y); ctx.lineTo(c2.x, c2.y); ctx.stroke();
                     document.getElementById('eq1').textContent = `(x,y) = (${pA.x},${pA.y}) + λ(0,${uy})`;
                     document.getElementById('eq2').textContent = `x = ${pA.x} ; y = ${pA.y} + ${uy}λ`;
@@ -846,7 +1018,7 @@ def render_laboratori_mates_60fps():
 
 
 # ==============================================================================
-# 5. ESTAT DE NAVEGACIÓ I SINCRONITZACIÓ PER URL (QUERY PARAMS)
+# 6. ESTAT DE NAVEGACIÓ I SINCRONITZACIÓ PER URL (QUERY PARAMS)
 # ==============================================================================
 if "vista" not in st.session_state:
     st.session_state["vista"] = "inici"
@@ -858,6 +1030,8 @@ if "editor_autenticat" not in st.session_state:
     st.session_state["editor_autenticat"] = False
 if "mode_zen" not in st.session_state:
     st.session_state["mode_zen"] = False
+if "mostrar_tutor" not in st.session_state:
+    st.session_state["mostrar_tutor"] = True
 
 tots_apunts = carregar_apunts()
 
@@ -912,7 +1086,7 @@ if st.session_state["mode_zen"]:
 
 
 # ==============================================================================
-# 6. BARRA LATERAL (NAVEGACIÓ I SEGURETAT EDITOR)
+# 7. BARRA LATERAL (NAVEGACIÓ I SEGURETAT EDITOR)
 # ==============================================================================
 with st.sidebar:
     st.markdown("### 📘 Apunts 1r Batxillerat")
@@ -932,7 +1106,7 @@ with st.sidebar:
 
     st.markdown("---")
     with st.expander("🔐 Mode Editor", expanded=st.session_state["editor_autenticat"]):
-        contrasenya_correcta = st.secrets.get("EDITOR_PASSWORD", "gefrca2026")
+        contrasenya_correcta = get_secret("EDITOR_PASSWORD", "gefrca2026")
         if not st.session_state["editor_autenticat"]:
             pwd = st.text_input("Contrasenya", type="password", key="pwd_input")
             if st.button("Desbloquejar edició", use_container_width=True):
@@ -954,7 +1128,7 @@ with st.sidebar:
 
 
 # ==============================================================================
-# 7. CAPÇALERA DE MARCA I CERCADOR TRANSVERSAL
+# 8. CAPÇALERA DE MARCA I CERCADOR TRANSVERSAL
 # ==============================================================================
 if not st.session_state["mode_zen"]:
     st.markdown(
@@ -1026,7 +1200,7 @@ if not st.session_state["mode_zen"]:
 
 
 # ==============================================================================
-# 8. VISTES PRINCIPALS: INICI / FORMULARI / CREAR / EDITAR / LECTURA DE TEMA
+# 9. VISTES PRINCIPALS: INICI / FORMULARI / CREAR / EDITAR / LECTURA DE TEMA
 # ==============================================================================
 # ------------------------------------------------------------------------------
 # VISTA A: PANTALLA D'INICI
@@ -1193,7 +1367,7 @@ elif st.session_state["vista"] == "editar" and st.session_state["editor_autentic
             st.markdown(contingut_ed, unsafe_allow_html=True)
 
 # ------------------------------------------------------------------------------
-# VISTA E: LECTURA D'ASSIGNATURA I TEMA
+# VISTA E: LECTURA D'ASSIGNATURA I TEMA (AMB TUTOR IA FIX A LA DRETA)
 # ------------------------------------------------------------------------------
 else:
     assig_actual = st.session_state["assignatura_sel"]
@@ -1218,7 +1392,7 @@ else:
         st.query_params["assignatura"] = assig_actual
         st.query_params["tema"] = str(apunt["id"])
 
-        # Estilització dinàmica amb el color de l'assignatura per a selectors i botons actius
+        # Estilització dinàmica amb el color de l'assignatura
         st.markdown(
             f"""
             <style>
@@ -1239,7 +1413,7 @@ else:
                 button[kind="primary"] {{
                     background-color: {estil['color']} !important;
                     border-color: {estil['color']} !important;
-                    color: #ffffff !important;
+                    color: {estil['btn_text']} !important;
                     font-weight: 700 !important;
                     border-radius: 10px !important;
                     box-shadow: 0 4px 12px {estil['color']}38 !important;
@@ -1257,12 +1431,12 @@ else:
             unsafe_allow_html=True,
         )
 
-        # 1. Barra superior: Ruta de navegació + Accions ràpides (Fórmules, Zen, PDF)
+        # 1. Barra superior: Ruta de navegació + Accions ràpides (Fórmules, Tutor IA, Zen, PDF)
         es_stem = assig_actual in ("Física", "Matemàtiques", "Química")
         if es_stem:
-            col_crumb, col_form, col_zen, col_print = st.columns([3.2, 1.3, 1.15, 1.05])
+            col_crumb, col_form, col_ia, col_zen, col_print = st.columns([2.6, 1.15, 1.15, 1.1, 0.95])
         else:
-            col_crumb, col_zen, col_print = st.columns([4.4, 1.2, 1.1])
+            col_crumb, col_ia, col_zen, col_print = st.columns([3.6, 1.2, 1.15, 0.95])
 
         with col_crumb:
             st.markdown(
@@ -1283,8 +1457,14 @@ else:
                     st.session_state["vista"] = "formulari"
                     st.rerun()
 
+        with col_ia:
+            ia_label = "🤖 Amagar IA" if st.session_state["mostrar_tutor"] else "🤖 Tutor IA"
+            if st.button(ia_label, use_container_width=True, disabled=st.session_state["mode_zen"]):
+                st.session_state["mostrar_tutor"] = not st.session_state["mostrar_tutor"]
+                st.rerun()
+
         with col_zen:
-            zen_label = "✖ Sortir Zen" if st.session_state["mode_zen"] else "🧘 Lectura Zen"
+            zen_label = "✖ Sortir Zen" if st.session_state["mode_zen"] else "🧘 Zen"
             if st.button(zen_label, use_container_width=True):
                 st.session_state["mode_zen"] = not st.session_state["mode_zen"]
                 st.rerun()
@@ -1295,7 +1475,6 @@ else:
 
         # 2. Selector visual de temes de l'assignatura
         if 2 <= len(temes_assig) <= 5:
-            # Pestanyes interactives de 1 clic quan hi ha entre 2 i 5 temes
             cols_temes = st.columns(len(temes_assig))
             for i_t, t_item in enumerate(temes_assig):
                 es_actiu = t_item["id"] == apunt["id"]
@@ -1310,7 +1489,6 @@ else:
                             obrir_tema(assig_actual, t_item["id"])
                             st.rerun()
         elif len(temes_assig) > 5:
-            # Selector desplegable estilitzat amb fletxes ràpides quan hi ha > 5 temes
             c_prev, c_sel, c_next = st.columns([0.55, 5.5, 0.55])
             with c_prev:
                 if st.button("‹", disabled=(idx_actual == 0), use_container_width=True, help="Tema anterior"):
@@ -1333,105 +1511,119 @@ else:
                     obrir_tema(assig_actual, temes_assig[idx_actual + 1]["id"])
                     st.rerun()
 
-        # 3. Capçalera visual del tema
-        autor_txt = apunt.get("Autor") or "Gerard"
-        st.markdown(
-            f"""
-            <div class="topic-header-card" style="border-left: 5px solid {estil['color']};">
-                <div style="font-size:0.9rem;font-weight:700;color:{estil['color']};margin-bottom:0.2rem;">
-                    {estil['svg']} &nbsp;{assig_actual} · Tema {idx_actual + 1} de {len(temes_assig)}
-                </div>
-                <h2 class="topic-main-title" style="margin:0.1rem 0 0.35rem 0;">{apunt['Tema']}</h2>
-                <div style="font-size:0.85rem;opacity:0.75;">✏️ {autor_txt}</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        # 3. Distribució principal: Apunts a l'esquerra + Tutor IA fix a la dreta
+        mostrar_xat_ara = st.session_state["mostrar_tutor"] and not st.session_state["mode_zen"]
 
-        # Botons d'edició (només visibles en Mode Editor)
-        if st.session_state["editor_autenticat"]:
-            b1, b2, _ = st.columns([1, 1, 3])
-            if b1.button("✏️ Editar", use_container_width=True):
-                st.session_state["vista"] = "editar"
-                st.rerun()
-            if b2.button("🗑️ Eliminar", use_container_width=True):
-                supabase.table(TAULA).delete().eq("id", apunt["id"]).execute()
-                carregar_apunts.clear()
-                st.session_state["tema_id_sel"] = None
-                st.rerun()
+        if mostrar_xat_ara:
+            col_apunt, col_xat = st.columns([2.25, 1.05], gap="large")
+        else:
+            col_apunt = st.container()
+            col_xat = None
 
-        # Índex intern automàtic amb botons ressaltats
-        contingut_render, seccions = preparar_contingut_amb_index(apunt.get("Contingut", ""))
-
-        if len(seccions) >= 2:
-            pills_html = "".join(
-                f'<a class="toc-pill" href="#{ancora}"><span>▸</span> {titol}</a>'
-                for titol, ancora in seccions
-            )
+        with col_apunt:
+            # Capçalera visual del tema
+            autor_txt = apunt.get("Autor") or "Gerard"
             st.markdown(
                 f"""
-                <style>
-                    .toc-box-{apunt['id']} {{
-                        border: 1.5px solid {estil['color']}55;
-                        border-left: 5px solid {estil['color']};
-                    }}
-                    .toc-box-{apunt['id']} .toc-title {{
-                        color: {estil['color']};
-                    }}
-                    .toc-box-{apunt['id']} .toc-pill {{
-                        background: {estil['color']}14;
-                        border: 1.5px solid {estil['color']}55;
-                        color: {estil['color']} !important;
-                    }}
-                    .toc-box-{apunt['id']} .toc-pill:hover {{
-                        background: {estil['color']} !important;
-                        border-color: {estil['color']} !important;
-                        color: #ffffff !important;
-                        transform: translateY(-1px);
-                        box-shadow: 0 4px 10px {estil['color']}44;
-                    }}
-                </style>
-                <div class="toc-box toc-box-{apunt['id']}">
-                    <div class="toc-title">Índex interactiu del tema · Clica per anar a l'apartat</div>
-                    <div class="toc-links">{pills_html}</div>
+                <div class="topic-header-card" style="border-left: 5px solid {estil['color']};">
+                    <div style="font-size:0.9rem;font-weight:700;color:{estil['color']};margin-bottom:0.2rem;">
+                        {estil['svg']} &nbsp;{assig_actual} · Tema {idx_actual + 1} de {len(temes_assig)}
+                    </div>
+                    <h2 class="topic-main-title" style="margin:0.1rem 0 0.35rem 0;">{apunt['Tema']}</h2>
+                    <div style="font-size:0.85rem;opacity:0.75;">✏️ {autor_txt}</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
 
-        # Laboratori interactiu a 60 FPS (Física: temes 2 o 3; Matemàtiques: vectors/geometria)
-        if mostrar_visualitzador_en_tema(assig_actual, apunt["Tema"], idx_actual):
-            with st.expander("📐 Laboratori interactiu (60 FPS)", expanded=False):
-                if assig_actual == "Física":
-                    render_laboratori_fisica_60fps()
-                else:
-                    render_laboratori_mates_60fps()
-
-        # Contingut principal de l'apunt
-        st.markdown(contingut_render, unsafe_allow_html=True)
-
-        # Navegació seqüencial inferior
-        st.markdown("---")
-        nav1, nav2, nav3 = st.columns([2, 1, 2])
-        with nav1:
-            if idx_actual > 0:
-                prev_t = temes_assig[idx_actual - 1]
-                if st.button(f"← {prev_t['Tema']}", use_container_width=True):
-                    obrir_tema(assig_actual, prev_t["id"])
+            # Botons d'edició (només visibles en Mode Editor)
+            if st.session_state["editor_autenticat"]:
+                b1, b2, _ = st.columns([1, 1, 3])
+                if b1.button("✏️ Editar", use_container_width=True):
+                    st.session_state["vista"] = "editar"
                     st.rerun()
-        with nav2:
-            if st.button("🏠 Inici", use_container_width=True):
-                anar_a_inici()
-                st.rerun()
-        with nav3:
-            if idx_actual < len(temes_assig) - 1:
-                next_t = temes_assig[idx_actual + 1]
-                if st.button(f"{next_t['Tema']} →", use_container_width=True):
-                    obrir_tema(assig_actual, next_t["id"])
+                if b2.button("🗑️ Eliminar", use_container_width=True):
+                    supabase.table(TAULA).delete().eq("id", apunt["id"]).execute()
+                    carregar_apunts.clear()
+                    st.session_state["tema_id_sel"] = None
                     st.rerun()
+
+            # Índex intern automàtic amb botons ressaltats
+            contingut_render, seccions = preparar_contingut_amb_index(apunt.get("Contingut", ""))
+
+            if len(seccions) >= 2:
+                pills_html = "".join(
+                    f'<a class="toc-pill" href="#{ancora}"><span>▸</span> {titol}</a>'
+                    for titol, ancora in seccions
+                )
+                st.markdown(
+                    f"""
+                    <style>
+                        .toc-box-{apunt['id']} {{
+                            border: 1.5px solid {estil['color']}55;
+                            border-left: 5px solid {estil['color']};
+                        }}
+                        .toc-box-{apunt['id']} .toc-title {{
+                            color: {estil['color']};
+                        }}
+                        .toc-box-{apunt['id']} .toc-pill {{
+                            background: {estil['color']}14;
+                            border: 1.5px solid {estil['color']}55;
+                            color: {estil['color']} !important;
+                        }}
+                        .toc-box-{apunt['id']} .toc-pill:hover {{
+                            background: {estil['color']} !important;
+                            border-color: {estil['color']} !important;
+                            color: {estil['btn_text']} !important;
+                            transform: translateY(-1px);
+                            box-shadow: 0 4px 10px {estil['color']}44;
+                        }}
+                    </style>
+                    <div class="toc-box toc-box-{apunt['id']}">
+                        <div class="toc-title">Índex interactiu del tema · Clica per anar a l'apartat</div>
+                        <div class="toc-links">{pills_html}</div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+
+            # Laboratori interactiu a 60 FPS (Física: temes 2 o 3; Matemàtiques: vectors/geometria)
+            if mostrar_visualitzador_en_tema(assig_actual, apunt["Tema"], idx_actual):
+                with st.expander("📐 Laboratori interactiu (60 FPS)", expanded=False):
+                    if assig_actual == "Física":
+                        render_laboratori_fisica_60fps()
+                    else:
+                        render_laboratori_mates_60fps()
+
+            # Contingut principal de l'apunt
+            st.markdown(contingut_render, unsafe_allow_html=True)
+
+            # Navegació seqüencial inferior
+            st.markdown("---")
+            nav1, nav2, nav3 = st.columns([2, 1, 2])
+            with nav1:
+                if idx_actual > 0:
+                    prev_t = temes_assig[idx_actual - 1]
+                    if st.button(f"← {prev_t['Tema']}", use_container_width=True):
+                        obrir_tema(assig_actual, prev_t["id"])
+                        st.rerun()
+            with nav2:
+                if st.button("🏠 Inici", use_container_width=True):
+                    anar_a_inici()
+                    st.rerun()
+            with nav3:
+                if idx_actual < len(temes_assig) - 1:
+                    next_t = temes_assig[idx_actual + 1]
+                    if st.button(f"{next_t['Tema']} →", use_container_width=True):
+                        obrir_tema(assig_actual, next_t["id"])
+                        st.rerun()
+
+        if col_xat is not None:
+            with col_xat:
+                render_panell_tutor_ia(apunt, assig_actual, estil)
 
 # ==============================================================================
-# 9. PEU DE PÀGINA FORMAL (COPYRIGHT)
+# 10. PEU DE PÀGINA FORMAL (COPYRIGHT)
 # ==============================================================================
 st.markdown(
     """
