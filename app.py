@@ -160,7 +160,7 @@ st.markdown(
     .block-container {
         padding-top: 1.4rem;
         padding-bottom: 3rem;
-        max-width: 1320px;
+        max-width: 1340px;
     }
 
     /* Panell fix (sticky) a la dreta per al Tutor IA */
@@ -174,7 +174,7 @@ st.markdown(
     .tutor-header {
         border-radius: 12px;
         padding: 0.75rem 0.95rem;
-        margin-bottom: 0.65rem;
+        margin-bottom: 0.55rem;
         background: var(--secondary-background-color);
         border: 1px solid rgba(148, 163, 184, 0.28);
     }
@@ -432,7 +432,7 @@ def extreure_formules_tema(contingut: str) -> list[str]:
 
 
 # ==============================================================================
-# 4. TUTOR IA CONTEXTUAL (GEMINI API)
+# 4. TUTOR IA CONTEXTUAL (GEMINI API + 3 MIDES AMPLIABLES)
 # ==============================================================================
 def consultar_tutor_ia(assignatura: str, tema: str, contingut: str, historial: list[dict]) -> str:
     api_key = get_secret("GEMINI_API_KEY", "").strip()
@@ -458,7 +458,7 @@ def consultar_tutor_ia(assignatura: str, tema: str, contingut: str, historial: l
             role="user" if m["role"] == "user" else "model",
             parts=[types.Part.from_text(text=m["text"])],
         )
-        for m in historial[-8:]
+        for m in historial[-10:]
     ]
 
     ultim_error = ""
@@ -481,7 +481,7 @@ def consultar_tutor_ia(assignatura: str, tema: str, contingut: str, historial: l
     return f"⚠️ No s'ha pogut obtenir resposta de la IA en aquest moment ({ultim_error[:140]})."
 
 
-def render_panell_tutor_ia(apunt: dict, assignatura: str, estil: dict):
+def render_panell_tutor_ia(apunt: dict, assignatura: str, estil: dict, mida: str = "normal"):
     tema_id = apunt["id"]
     if "xat_historial" not in st.session_state:
         st.session_state["xat_historial"] = {}
@@ -490,26 +490,59 @@ def render_panell_tutor_ia(apunt: dict, assignatura: str, estil: dict):
 
     historial = st.session_state["xat_historial"][tema_id]
 
-    # Àncora CSS perquè tota aquesta columna sigui sticky
-    st.markdown('<div class="tutor-sticky-anchor"></div>', unsafe_allow_html=True)
+    # Àncora CSS perquè el panell lateral sigui sticky (només quan no és pantalla completa)
+    if mida != "pantalla_completa":
+        st.markdown('<div class="tutor-sticky-anchor"></div>', unsafe_allow_html=True)
 
     # Capçalera del panell
+    etiqueta_mida = {
+        "normal": "Compacte",
+        "ampliat": "Vista dividida",
+        "pantalla_completa": "Pantalla completa",
+    }.get(mida, "Compacte")
+
     st.markdown(
         f"""
         <div class="tutor-header" style="border-top: 4px solid {estil['color']};">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span style="font-weight:800;font-size:0.98rem;">🤖 Tutor IA del tema</span>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+                <span style="font-weight:800;font-size:1rem;">🤖 Tutor IA del tema</span>
                 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:{estil['color']}22;color:{estil['color']};">
-                    {assignatura}
+                    {assignatura} · {etiqueta_mida}
                 </span>
             </div>
-            <div style="font-size:0.78rem;opacity:0.78;margin-top:0.2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+            <div style="font-size:0.8rem;opacity:0.78;margin-top:0.2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
                 {apunt['Tema']}
             </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
+
+    # Controls de mida del panell (Ampliar / Reduir / Pantalla completa)
+    if mida == "normal":
+        s1, s2 = st.columns(2)
+        if s1.button("◫ Ampliar (50/50)", key=f"sz_amp_{tema_id}", use_container_width=True):
+            st.session_state["mida_tutor"] = "ampliat"
+            st.rerun()
+        if s2.button("⛶ Pantalla completa", key=f"sz_full_{tema_id}", use_container_width=True):
+            st.session_state["mida_tutor"] = "pantalla_completa"
+            st.rerun()
+    elif mida == "ampliat":
+        s1, s2 = st.columns(2)
+        if s1.button("⤡ Reduir", key=f"sz_norm_{tema_id}", use_container_width=True):
+            st.session_state["mida_tutor"] = "normal"
+            st.rerun()
+        if s2.button("⛶ Pantalla completa", key=f"sz_full_{tema_id}", use_container_width=True):
+            st.session_state["mida_tutor"] = "pantalla_completa"
+            st.rerun()
+    else:
+        s1, s2 = st.columns(2)
+        if s1.button("← Tornar als apunts", key=f"sz_back_{tema_id}", type="primary", use_container_width=True):
+            st.session_state["mida_tutor"] = "normal"
+            st.rerun()
+        if s2.button("◫ Vista dividida (50/50)", key=f"sz_split_{tema_id}", use_container_width=True):
+            st.session_state["mida_tutor"] = "ampliat"
+            st.rerun()
 
     api_configurada = GENAI_DISPONIBLE and bool(get_secret("GEMINI_API_KEY", "").strip())
 
@@ -524,8 +557,11 @@ def render_panell_tutor_ia(apunt: dict, assignatura: str, estil: dict):
         st.session_state["xat_historial"][tema_id] = []
         st.rerun()
 
+    # Alçada adaptada a la mida del xat
+    alcada_xat = {"normal": 400, "ampliat": 540, "pantalla_completa": 560}.get(mida, 400)
+
     # Contenidor amb scroll intern per als missatges
-    with st.container(height=410, border=True):
+    with st.container(height=alcada_xat, border=True):
         if not api_configurada:
             st.info(
                 "Per activar el Tutor IA:\n"
@@ -542,18 +578,27 @@ def render_panell_tutor_ia(apunt: dict, assignatura: str, estil: dict):
                 with st.chat_message("user" if msg["role"] == "user" else "assistant", avatar=avatar):
                     st.markdown(msg["text"])
 
-    # Formulari d'entrada (es manté dins del panell sticky)
-    with st.form(key=f"form_tutor_{tema_id}", clear_on_submit=True):
-        c_in, c_send = st.columns([4, 1.3])
-        pregunta_usuari = c_in.text_input(
-            "Dubte",
-            placeholder="Escriu el teu dubte...",
-            label_visibility="collapsed",
+    # Entrada de missatges (st.chat_input en pantalla completa; formulari integrat en lateral)
+    nova_pregunta = pregunta_rapida
+    if mida == "pantalla_completa":
+        prompt_full = st.chat_input(
+            f"Pregunta qualsevol dubte sobre «{apunt['Tema']}»...",
             disabled=not api_configurada,
         )
-        enviat = c_send.form_submit_button("Enviar", use_container_width=True, disabled=not api_configurada)
-
-    nova_pregunta = pregunta_rapida or (pregunta_usuari.strip() if enviat and pregunta_usuari.strip() else None)
+        if prompt_full and prompt_full.strip():
+            nova_pregunta = prompt_full.strip()
+    else:
+        with st.form(key=f"form_tutor_{tema_id}", clear_on_submit=True):
+            c_in, c_send = st.columns([4, 1.35])
+            pregunta_usuari = c_in.text_input(
+                "Dubte",
+                placeholder="Escriu el teu dubte...",
+                label_visibility="collapsed",
+                disabled=not api_configurada,
+            )
+            enviat = c_send.form_submit_button("Enviar", use_container_width=True, disabled=not api_configurada)
+            if enviat and pregunta_usuari.strip():
+                nova_pregunta = pregunta_usuari.strip()
 
     if nova_pregunta:
         historial.append({"role": "user", "text": nova_pregunta})
@@ -1032,6 +1077,8 @@ if "mode_zen" not in st.session_state:
     st.session_state["mode_zen"] = False
 if "mostrar_tutor" not in st.session_state:
     st.session_state["mostrar_tutor"] = True
+if "mida_tutor" not in st.session_state:
+    st.session_state["mida_tutor"] = "normal"  # "normal", "ampliat", "pantalla_completa"
 
 tots_apunts = carregar_apunts()
 
@@ -1060,6 +1107,8 @@ def obrir_tema(assignatura: str, tema_id: int | None = None):
     else:
         st.session_state["tema_id_sel"] = None
     st.session_state["vista"] = "tema"
+    if st.session_state["mida_tutor"] == "pantalla_completa":
+        st.session_state["mida_tutor"] = "normal"
     st.query_params["assignatura"] = assignatura
     if st.session_state["tema_id_sel"] is not None:
         st.query_params["tema"] = str(st.session_state["tema_id_sel"])
@@ -1070,6 +1119,7 @@ def obrir_tema(assignatura: str, tema_id: int | None = None):
 def anar_a_inici():
     st.session_state["vista"] = "inici"
     st.session_state["mode_zen"] = False
+    st.session_state["mida_tutor"] = "normal"
     st.query_params.clear()
 
 
@@ -1367,7 +1417,7 @@ elif st.session_state["vista"] == "editar" and st.session_state["editor_autentic
             st.markdown(contingut_ed, unsafe_allow_html=True)
 
 # ------------------------------------------------------------------------------
-# VISTA E: LECTURA D'ASSIGNATURA I TEMA (AMB TUTOR IA FIX A LA DRETA)
+# VISTA E: LECTURA D'ASSIGNATURA I TEMA (AMB TUTOR IA AMPLIABLE)
 # ------------------------------------------------------------------------------
 else:
     assig_actual = st.session_state["assignatura_sel"]
@@ -1461,12 +1511,16 @@ else:
             ia_label = "🤖 Amagar IA" if st.session_state["mostrar_tutor"] else "🤖 Tutor IA"
             if st.button(ia_label, use_container_width=True, disabled=st.session_state["mode_zen"]):
                 st.session_state["mostrar_tutor"] = not st.session_state["mostrar_tutor"]
+                if not st.session_state["mostrar_tutor"]:
+                    st.session_state["mida_tutor"] = "normal"
                 st.rerun()
 
         with col_zen:
             zen_label = "✖ Sortir Zen" if st.session_state["mode_zen"] else "🧘 Zen"
             if st.button(zen_label, use_container_width=True):
                 st.session_state["mode_zen"] = not st.session_state["mode_zen"]
+                if st.session_state["mode_zen"]:
+                    st.session_state["mida_tutor"] = "normal"
                 st.rerun()
 
         with col_print:
@@ -1511,116 +1565,124 @@ else:
                     obrir_tema(assig_actual, temes_assig[idx_actual + 1]["id"])
                     st.rerun()
 
-        # 3. Distribució principal: Apunts a l'esquerra + Tutor IA fix a la dreta
+        # 3. Distribució principal segons la mida del Tutor IA
         mostrar_xat_ara = st.session_state["mostrar_tutor"] and not st.session_state["mode_zen"]
+        mida_actual = st.session_state["mida_tutor"] if mostrar_xat_ara else "normal"
 
-        if mostrar_xat_ara:
-            col_apunt, col_xat = st.columns([2.25, 1.05], gap="large")
+        if mostrar_xat_ara and mida_actual == "pantalla_completa":
+            # Mode Pantalla Completa: el Tutor IA ocupa el centre de la pantalla
+            _, col_centre, _ = st.columns([0.4, 4.2, 0.4])
+            with col_centre:
+                render_panell_tutor_ia(apunt, assig_actual, estil, mida="pantalla_completa")
         else:
-            col_apunt = st.container()
-            col_xat = None
+            if mostrar_xat_ara:
+                proporcions = [1.15, 1.15] if mida_actual == "ampliat" else [2.25, 1.05]
+                col_apunt, col_xat = st.columns(proporcions, gap="large")
+            else:
+                col_apunt = st.container()
+                col_xat = None
 
-        with col_apunt:
-            # Capçalera visual del tema
-            autor_txt = apunt.get("Autor") or "Gerard"
-            st.markdown(
-                f"""
-                <div class="topic-header-card" style="border-left: 5px solid {estil['color']};">
-                    <div style="font-size:0.9rem;font-weight:700;color:{estil['color']};margin-bottom:0.2rem;">
-                        {estil['svg']} &nbsp;{assig_actual} · Tema {idx_actual + 1} de {len(temes_assig)}
-                    </div>
-                    <h2 class="topic-main-title" style="margin:0.1rem 0 0.35rem 0;">{apunt['Tema']}</h2>
-                    <div style="font-size:0.85rem;opacity:0.75;">✏️ {autor_txt}</div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-
-            # Botons d'edició (només visibles en Mode Editor)
-            if st.session_state["editor_autenticat"]:
-                b1, b2, _ = st.columns([1, 1, 3])
-                if b1.button("✏️ Editar", use_container_width=True):
-                    st.session_state["vista"] = "editar"
-                    st.rerun()
-                if b2.button("🗑️ Eliminar", use_container_width=True):
-                    supabase.table(TAULA).delete().eq("id", apunt["id"]).execute()
-                    carregar_apunts.clear()
-                    st.session_state["tema_id_sel"] = None
-                    st.rerun()
-
-            # Índex intern automàtic amb botons ressaltats
-            contingut_render, seccions = preparar_contingut_amb_index(apunt.get("Contingut", ""))
-
-            if len(seccions) >= 2:
-                pills_html = "".join(
-                    f'<a class="toc-pill" href="#{ancora}"><span>▸</span> {titol}</a>'
-                    for titol, ancora in seccions
-                )
+            with col_apunt:
+                # Capçalera visual del tema
+                autor_txt = apunt.get("Autor") or "Gerard"
                 st.markdown(
                     f"""
-                    <style>
-                        .toc-box-{apunt['id']} {{
-                            border: 1.5px solid {estil['color']}55;
-                            border-left: 5px solid {estil['color']};
-                        }}
-                        .toc-box-{apunt['id']} .toc-title {{
-                            color: {estil['color']};
-                        }}
-                        .toc-box-{apunt['id']} .toc-pill {{
-                            background: {estil['color']}14;
-                            border: 1.5px solid {estil['color']}55;
-                            color: {estil['color']} !important;
-                        }}
-                        .toc-box-{apunt['id']} .toc-pill:hover {{
-                            background: {estil['color']} !important;
-                            border-color: {estil['color']} !important;
-                            color: {estil['btn_text']} !important;
-                            transform: translateY(-1px);
-                            box-shadow: 0 4px 10px {estil['color']}44;
-                        }}
-                    </style>
-                    <div class="toc-box toc-box-{apunt['id']}">
-                        <div class="toc-title">Índex interactiu del tema · Clica per anar a l'apartat</div>
-                        <div class="toc-links">{pills_html}</div>
+                    <div class="topic-header-card" style="border-left: 5px solid {estil['color']};">
+                        <div style="font-size:0.9rem;font-weight:700;color:{estil['color']};margin-bottom:0.2rem;">
+                            {estil['svg']} &nbsp;{assig_actual} · Tema {idx_actual + 1} de {len(temes_assig)}
+                        </div>
+                        <h2 class="topic-main-title" style="margin:0.1rem 0 0.35rem 0;">{apunt['Tema']}</h2>
+                        <div style="font-size:0.85rem;opacity:0.75;">✏️ {autor_txt}</div>
                     </div>
                     """,
                     unsafe_allow_html=True,
                 )
 
-            # Laboratori interactiu a 60 FPS (Física: temes 2 o 3; Matemàtiques: vectors/geometria)
-            if mostrar_visualitzador_en_tema(assig_actual, apunt["Tema"], idx_actual):
-                with st.expander("📐 Laboratori interactiu (60 FPS)", expanded=False):
-                    if assig_actual == "Física":
-                        render_laboratori_fisica_60fps()
-                    else:
-                        render_laboratori_mates_60fps()
-
-            # Contingut principal de l'apunt
-            st.markdown(contingut_render, unsafe_allow_html=True)
-
-            # Navegació seqüencial inferior
-            st.markdown("---")
-            nav1, nav2, nav3 = st.columns([2, 1, 2])
-            with nav1:
-                if idx_actual > 0:
-                    prev_t = temes_assig[idx_actual - 1]
-                    if st.button(f"← {prev_t['Tema']}", use_container_width=True):
-                        obrir_tema(assig_actual, prev_t["id"])
+                # Botons d'edició (només visibles en Mode Editor)
+                if st.session_state["editor_autenticat"]:
+                    b1, b2, _ = st.columns([1, 1, 3])
+                    if b1.button("✏️ Editar", use_container_width=True):
+                        st.session_state["vista"] = "editar"
                         st.rerun()
-            with nav2:
-                if st.button("🏠 Inici", use_container_width=True):
-                    anar_a_inici()
-                    st.rerun()
-            with nav3:
-                if idx_actual < len(temes_assig) - 1:
-                    next_t = temes_assig[idx_actual + 1]
-                    if st.button(f"{next_t['Tema']} →", use_container_width=True):
-                        obrir_tema(assig_actual, next_t["id"])
+                    if b2.button("🗑️ Eliminar", use_container_width=True):
+                        supabase.table(TAULA).delete().eq("id", apunt["id"]).execute()
+                        carregar_apunts.clear()
+                        st.session_state["tema_id_sel"] = None
                         st.rerun()
 
-        if col_xat is not None:
-            with col_xat:
-                render_panell_tutor_ia(apunt, assig_actual, estil)
+                # Índex intern automàtic amb botons ressaltats
+                contingut_render, seccions = preparar_contingut_amb_index(apunt.get("Contingut", ""))
+
+                if len(seccions) >= 2:
+                    pills_html = "".join(
+                        f'<a class="toc-pill" href="#{ancora}"><span>▸</span> {titol}</a>'
+                        for titol, ancora in seccions
+                    )
+                    st.markdown(
+                        f"""
+                        <style>
+                            .toc-box-{apunt['id']} {{
+                                border: 1.5px solid {estil['color']}55;
+                                border-left: 5px solid {estil['color']};
+                            }}
+                            .toc-box-{apunt['id']} .toc-title {{
+                                color: {estil['color']};
+                            }}
+                            .toc-box-{apunt['id']} .toc-pill {{
+                                background: {estil['color']}14;
+                                border: 1.5px solid {estil['color']}55;
+                                color: {estil['color']} !important;
+                            }}
+                            .toc-box-{apunt['id']} .toc-pill:hover {{
+                                background: {estil['color']} !important;
+                                border-color: {estil['color']} !important;
+                                color: {estil['btn_text']} !important;
+                                transform: translateY(-1px);
+                                box-shadow: 0 4px 10px {estil['color']}44;
+                            }}
+                        </style>
+                        <div class="toc-box toc-box-{apunt['id']}">
+                            <div class="toc-title">Índex interactiu del tema · Clica per anar a l'apartat</div>
+                            <div class="toc-links">{pills_html}</div>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
+
+                # Laboratori interactiu a 60 FPS (Física: temes 2 o 3; Matemàtiques: vectors/geometria)
+                if mostrar_visualitzador_en_tema(assig_actual, apunt["Tema"], idx_actual):
+                    with st.expander("📐 Laboratori interactiu (60 FPS)", expanded=False):
+                        if assig_actual == "Física":
+                            render_laboratori_fisica_60fps()
+                        else:
+                            render_laboratori_mates_60fps()
+
+                # Contingut principal de l'apunt
+                st.markdown(contingut_render, unsafe_allow_html=True)
+
+                # Navegació seqüencial inferior
+                st.markdown("---")
+                nav1, nav2, nav3 = st.columns([2, 1, 2])
+                with nav1:
+                    if idx_actual > 0:
+                        prev_t = temes_assig[idx_actual - 1]
+                        if st.button(f"← {prev_t['Tema']}", use_container_width=True):
+                            obrir_tema(assig_actual, prev_t["id"])
+                            st.rerun()
+                with nav2:
+                    if st.button("🏠 Inici", use_container_width=True):
+                        anar_a_inici()
+                        st.rerun()
+                with nav3:
+                    if idx_actual < len(temes_assig) - 1:
+                        next_t = temes_assig[idx_actual + 1]
+                        if st.button(f"{next_t['Tema']} →", use_container_width=True):
+                            obrir_tema(assig_actual, next_t["id"])
+                            st.rerun()
+
+            if col_xat is not None:
+                with col_xat:
+                    render_panell_tutor_ia(apunt, assig_actual, estil, mida=mida_actual)
 
 # ==============================================================================
 # 10. PEU DE PÀGINA FORMAL (COPYRIGHT)
