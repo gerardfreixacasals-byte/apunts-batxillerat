@@ -37,28 +37,8 @@ ASSIGNATURES_BASE = [
 ]
 
 ESTILS_ASSIGNATURES = {
-    "Anglès": {
-        "color": "#7C3AED",  # Lila
-        "btn_text": "#FFFFFF",
-        "svg": """<svg width="24" height="16" viewBox="0 0 60 40" style="border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.18);vertical-align:middle;">
-            <rect width="60" height="40" fill="#012169"/>
-            <path d="M0,0 L60,40 M60,0 L0,40" stroke="#FFF" stroke-width="8"/>
-            <path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="4"/>
-            <path d="M30,0 V40 M0,20 H60" stroke="#FFF" stroke-width="13"/>
-            <path d="M30,0 V40 M0,20 H60" stroke="#C8102E" stroke-width="8"/>
-        </svg>""",
-    },
-    "Castellà": {
-        "color": "#EA580C",  # Taronja
-        "btn_text": "#FFFFFF",
-        "svg": """<svg width="24" height="16" viewBox="0 0 24 16" style="border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.18);vertical-align:middle;">
-            <rect width="24" height="16" fill="#AA151B"/>
-            <rect y="4" width="24" height="8" fill="#F1BF00"/>
-        </svg>""",
-    },
     "Català": {
-        "color": "#DC2626",  # Vermell
-        "btn_text": "#FFFFFF",
+        "color": "#D9381E",
         "svg": """<svg width="24" height="16" viewBox="0 0 24 16" style="border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.18);vertical-align:middle;">
             <rect width="24" height="16" fill="#FCDD09"/>
             <rect y="1.78" width="24" height="1.78" fill="#DA121A"/>
@@ -67,44 +47,56 @@ ESTILS_ASSIGNATURES = {
             <rect y="12.44" width="24" height="1.78" fill="#DA121A"/>
         </svg>""",
     },
-    "Filosofia": {
-        "color": "#94A3B8",  # Gris clar
-        "btn_text": "#0F172A",
-        "svg": """<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;">
-            <path d="M12 2a7 7 0 0 1 4 12.7V17H8v-2.3A7 7 0 0 1 12 2z"/>
-            <path d="M9 21h6"/>
+    "Castellà": {
+        "color": "#C60B1E",
+        "svg": """<svg width="24" height="16" viewBox="0 0 24 16" style="border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.18);vertical-align:middle;">
+            <rect width="24" height="16" fill="#AA151B"/>
+            <rect y="4" width="24" height="8" fill="#F1BF00"/>
+        </svg>""",
+    },
+    "Anglès": {
+        "color": "#1D4ED8",
+        "svg": """<svg width="24" height="16" viewBox="0 0 60 40" style="border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.18);vertical-align:middle;">
+            <rect width="60" height="40" fill="#012169"/>
+            <path d="M0,0 L60,40 M60,0 L0,40" stroke="#FFF" stroke-width="8"/>
+            <path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="4"/>
+            <path d="M30,0 V40 M0,20 H60" stroke="#FFF" stroke-width="13"/>
+            <path d="M30,0 V40 M0,20 H60" stroke="#C8102E" stroke-width="8"/>
         </svg>""",
     },
     "Física": {
-        "color": "#CA8A04",  # Groc
-        "btn_text": "#FFFFFF",
-        "svg": """<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#CA8A04" stroke-width="2" style="vertical-align:middle;">
-            <circle cx="12" cy="12" r="2.2" fill="#CA8A04"/>
+        "color": "#0284C7",
+        "svg": """<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0284C7" stroke-width="2" style="vertical-align:middle;">
+            <circle cx="12" cy="12" r="2.2" fill="#0284C7"/>
             <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(30 12 12)"/>
             <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-30 12 12)"/>
             <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(90 12 12)"/>
         </svg>""",
     },
     "Matemàtiques": {
-        "color": "#16A34A",  # Verd
-        "btn_text": "#FFFFFF",
-        "svg": """<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.2" stroke-linecap="round" style="vertical-align:middle;">
+        "color": "#7C3AED",
+        "svg": """<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2.2" stroke-linecap="round" style="vertical-align:middle;">
             <path d="M4 7h16M9 7v11c0 1-1 2-2 2M15 7v9c0 2 1 3 3 3"/>
         </svg>""",
     },
     "Química": {
-        "color": "#2563EB",  # Blau
-        "btn_text": "#FFFFFF",
-        "svg": """<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;">
+        "color": "#059669",
+        "svg": """<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;">
             <path d="M9 3h6M10 3v5l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/>
             <path d="M7.5 14h9"/>
+        </svg>""",
+    },
+    "Filosofia": {
+        "color": "#D97706",
+        "svg": """<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;">
+            <path d="M12 2a7 7 0 0 1 4 12.7V17H8v-2.3A7 7 0 0 1 12 2z"/>
+            <path d="M9 21h6"/>
         </svg>""",
     },
 }
 
 DEFAULT_ESTIL = {
     "color": "#475569",
-    "btn_text": "#FFFFFF",
     "svg": """<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" style="vertical-align:middle;">
         <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
         <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
@@ -165,9 +157,9 @@ st.markdown(
         font-weight: 600;
         padding: 0.22rem 0.65rem;
         border-radius: 999px;
-        background: rgba(37, 99, 235, 0.12);
-        color: #2563EB;
-        border: 1px solid rgba(37, 99, 235, 0.28);
+        background: rgba(2, 132, 199, 0.12);
+        color: #0284C7;
+        border: 1px solid rgba(2, 132, 199, 0.28);
     }
 
     /* Ruta de navegació (Breadcrumb) */
@@ -241,8 +233,8 @@ st.markdown(
 
     /* Blocs de cita estil definició/nota */
     blockquote {
-        border-left: 4px solid #2563EB !important;
-        background: rgba(37, 99, 235, 0.06);
+        border-left: 4px solid #0284C7 !important;
+        background: rgba(2, 132, 199, 0.06);
         padding: 0.75rem 1rem !important;
         border-radius: 0 10px 10px 0;
         margin: 0.9rem 0 !important;
@@ -279,7 +271,7 @@ st.markdown(
 
     /* Resultats de cerca */
     .search-hit {
-        border-left: 4px solid #2563EB;
+        border-left: 4px solid #0284C7;
         padding: 0.8rem 1.05rem;
         margin-bottom: 0.65rem;
         border-radius: 0 12px 12px 0;
@@ -416,12 +408,12 @@ def render_laboratori_fisica_60fps():
             background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
             padding: 7px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px;
         }
-        .tab-btn.active { background: #ca8a04; color: #fff; border-color: #facc15; }
+        .tab-btn.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
         .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 10px; }
         .ctrl { background: #1e293b; padding: 8px 11px; border-radius: 8px; border: 1px solid #334155; }
         .ctrl label { display: flex; justify-content: space-between; font-size: 12px; color: #94a3b8; margin-bottom: 4px; }
-        .ctrl label span { color: #facc15; font-weight: 700; }
-        input[type=range] { width: 100%; accent-color: #eab308; cursor: pointer; }
+        .ctrl label span { color: #38bdf8; font-weight: 700; }
+        input[type=range] { width: 100%; accent-color: #38bdf8; cursor: pointer; }
         .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
         .metric { background: #1e293b; padding: 7px 10px; border-radius: 8px; text-align: center; border: 1px solid #334155; }
         .metric .k { font-size: 11px; color: #94a3b8; }
@@ -429,7 +421,7 @@ def render_laboratori_fisica_60fps():
         canvas { width: 100%; height: 270px; background: #020617; border-radius: 10px; border: 1px solid #1e293b; display: block; }
         .toolbar { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
         .action-btn {
-            background: #ca8a04; color: #fff; border: none; padding: 6px 14px;
+            background: #0284c7; color: #fff; border: none; padding: 6px 14px;
             border-radius: 7px; font-weight: 600; font-size: 12px; cursor: pointer;
         }
         .action-btn.sec { background: #334155; }
@@ -555,7 +547,7 @@ def render_laboratori_fisica_60fps():
                 ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.6;
                 ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, cv.height - padB); ctx.lineTo(cv.width - padR, cv.height - padB); ctx.stroke();
 
-                ctx.strokeStyle = 'rgba(250, 204, 21, 0.38)'; ctx.lineWidth = 2.5; ctx.setLineDash([5, 4]);
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.38)'; ctx.lineWidth = 2.5; ctx.setLineDash([5, 4]);
                 ctx.beginPath();
                 for (let i = 0; i <= 80; i++) {
                     const t = (tVol * i) / 80;
@@ -612,7 +604,7 @@ def render_laboratori_fisica_60fps():
                 ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.4;
                 ctx.beginPath(); ctx.moveTo(padL, sy(0)); ctx.lineTo(cv.width - padR, sy(0)); ctx.stroke();
 
-                ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3;
+                ctx.strokeStyle = '#34d399'; ctx.lineWidth = 3;
                 ctx.beginPath();
                 for (let i = 0; i <= 80; i++) {
                     const t = (tMax * i) / 80;
@@ -622,7 +614,7 @@ def render_laboratori_fisica_60fps():
                 ctx.stroke();
 
                 const curX = x0 + v0*animT + 0.5*a*animT*animT;
-                ctx.fillStyle = '#38bdf8';
+                ctx.fillStyle = '#facc15';
                 ctx.beginPath(); ctx.arc(sx(animT), sy(curX), 6.5, 0, Math.PI * 2); ctx.fill();
             }
             requestAnimationFrame(loop);
@@ -649,16 +641,16 @@ def render_laboratori_mates_60fps():
             background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
             padding: 7px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px;
         }
-        .tab-btn.active { background: #16a34a; color: #fff; border-color: #4ade80; }
+        .tab-btn.active { background: #7c3aed; color: #fff; border-color: #a78bfa; }
         .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
         .metric { background: #1e293b; padding: 7px 10px; border-radius: 8px; text-align: center; border: 1px solid #334155; }
         .metric .k { font-size: 11px; color: #94a3b8; }
-        .metric .v { font-size: 13px; font-weight: 700; color: #86efac; margin-top: 2px; }
+        .metric .v { font-size: 13px; font-weight: 700; color: #c4b5fd; margin-top: 2px; }
         canvas { width: 100%; height: 290px; background: #020617; border-radius: 10px; border: 1px solid #1e293b; display: block; cursor: grab; touch-action: none; }
         canvas:active { cursor: grabbing; }
         .eq-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; font-size: 12px; }
         .eq-item { background: #1e293b; padding: 7px 10px; border-radius: 8px; border: 1px solid #334155; font-family: monospace; }
-        .eq-item b { color: #4ade80; font-family: sans-serif; }
+        .eq-item b { color: #a78bfa; font-family: sans-serif; }
     </style>
     </head>
     <body>
@@ -783,12 +775,12 @@ def render_laboratori_mates_60fps():
 
             if (mode === 'vectors') {
                 const s = { x: u.x + v.x, y: u.y + v.y };
-                ctx.strokeStyle = 'rgba(74, 222, 128, 0.3)'; ctx.setLineDash([4, 4]);
+                ctx.strokeStyle = 'rgba(167, 139, 250, 0.3)'; ctx.setLineDash([4, 4]);
                 const cu = toCanvas(u), cvPt = toCanvas(v), cs = toCanvas(s);
                 ctx.beginPath(); ctx.moveTo(cu.x, cu.y); ctx.lineTo(cs.x, cs.y); ctx.lineTo(cvPt.x, cvPt.y); ctx.stroke();
                 ctx.setLineDash([]);
 
-                drawArrow({x:0,y:0}, s, '#4ade80', [5, 3]);
+                drawArrow({x:0,y:0}, s, '#a78bfa', [5, 3]);
                 drawArrow({x:0,y:0}, u, '#38bdf8');
                 drawArrow({x:0,y:0}, v, '#f472b6');
 
@@ -816,7 +808,7 @@ def render_laboratori_mates_60fps():
                     document.getElementById('mPend').textContent = m.toFixed(2);
                     const c1 = toCanvas({ x: -20, y: m * (-20) + n });
                     const c2 = toCanvas({ x: 20, y: m * 20 + n });
-                    ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 3;
+                    ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 3;
                     ctx.beginPath(); ctx.moveTo(c1.x, c1.y); ctx.lineTo(c2.x, c2.y); ctx.stroke();
 
                     document.getElementById('eq1').textContent = `(x,y) = (${pA.x},${pA.y}) + λ(${ux},${uy})`;
@@ -828,7 +820,7 @@ def render_laboratori_mates_60fps():
                 } else {
                     document.getElementById('mPend').textContent = '∄ (Vertical)';
                     const c1 = toCanvas({ x: pA.x, y: -10 }), c2 = toCanvas({ x: pA.x, y: 10 });
-                    ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 3;
+                    ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 3;
                     ctx.beginPath(); ctx.moveTo(c1.x, c1.y); ctx.lineTo(c2.x, c2.y); ctx.stroke();
                     document.getElementById('eq1').textContent = `(x,y) = (${pA.x},${pA.y}) + λ(0,${uy})`;
                     document.getElementById('eq2').textContent = `x = ${pA.x} ; y = ${pA.y} + ${uy}λ`;
@@ -1226,7 +1218,7 @@ else:
         st.query_params["assignatura"] = assig_actual
         st.query_params["tema"] = str(apunt["id"])
 
-        # Estilització dinàmica amb el color de l'assignatura
+        # Estilització dinàmica amb el color de l'assignatura per a selectors i botons actius
         st.markdown(
             f"""
             <style>
@@ -1247,7 +1239,7 @@ else:
                 button[kind="primary"] {{
                     background-color: {estil['color']} !important;
                     border-color: {estil['color']} !important;
-                    color: {estil['btn_text']} !important;
+                    color: #ffffff !important;
                     font-weight: 700 !important;
                     border-radius: 10px !important;
                     box-shadow: 0 4px 12px {estil['color']}38 !important;
@@ -1303,6 +1295,7 @@ else:
 
         # 2. Selector visual de temes de l'assignatura
         if 2 <= len(temes_assig) <= 5:
+            # Pestanyes interactives de 1 clic quan hi ha entre 2 i 5 temes
             cols_temes = st.columns(len(temes_assig))
             for i_t, t_item in enumerate(temes_assig):
                 es_actiu = t_item["id"] == apunt["id"]
@@ -1317,6 +1310,7 @@ else:
                             obrir_tema(assig_actual, t_item["id"])
                             st.rerun()
         elif len(temes_assig) > 5:
+            # Selector desplegable estilitzat amb fletxes ràpides quan hi ha > 5 temes
             c_prev, c_sel, c_next = st.columns([0.55, 5.5, 0.55])
             with c_prev:
                 if st.button("‹", disabled=(idx_actual == 0), use_container_width=True, help="Tema anterior"):
@@ -1392,7 +1386,7 @@ else:
                     .toc-box-{apunt['id']} .toc-pill:hover {{
                         background: {estil['color']} !important;
                         border-color: {estil['color']} !important;
-                        color: {estil['btn_text']} !important;
+                        color: #ffffff !important;
                         transform: translateY(-1px);
                         box-shadow: 0 4px 10px {estil['color']}44;
                     }}
